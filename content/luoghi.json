@@ -1,0 +1,19 @@
+[
+  {
+    "id": "luogo-esempio",
+    "esempio": true,
+    "nome": "Luogo di esempio",
+    "categoria": "Luoghi",
+    "descrizione": "Perché vale la visita, in due righe.",
+    "testo": "Storia, curiosità e informazioni sul luogo, scritte da chi lo conosce.",
+    "foto": []
+  },
+  {
+    "id": "itinerario-esempio",
+    "esempio": true,
+    "nome": "Itinerario di esempio",
+    "categoria": "Itinerari",
+    "descrizione": "Tappe e durata di un percorso nel territorio.",
+    "foto": []
+  }
+]

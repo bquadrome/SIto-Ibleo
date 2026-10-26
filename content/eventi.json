@@ -1,0 +1,21 @@
+[
+  {
+    "id": "hackathon-esempio",
+    "esempio": true,
+    "titolo": "Hackathon di esempio",
+    "data": "2027-04-18",
+    "luogo": "Sede di esempio, Acate",
+    "descrizione": "Cosa succede, per chi è pensato e come partecipare.",
+    "immagini": [],
+    "link": "https://example.com/iscrizione"
+  },
+  {
+    "id": "evento-esempio",
+    "esempio": true,
+    "titolo": "Evento di esempio",
+    "data": "2027-03-12",
+    "luogo": "Sede di esempio",
+    "descrizione": "Breve descrizione dell’evento.",
+    "immagini": []
+  }
+]

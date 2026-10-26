@@ -1,0 +1,23 @@
+[
+  {
+    "id": "tirocinio-esempio",
+    "esempio": true,
+    "titolo": "Tirocinio di esempio nell’accoglienza turistica",
+    "tipo": "Lavoro",
+    "proponente": "Ente di esempio",
+    "descrizione": "Breve descrizione dell’opportunità: cosa si fa, per quanto tempo, con quale supporto.",
+    "scadenza": "2027-03-31",
+    "contatto": "candidature@example.com",
+    "link": "https://example.com/candidatura"
+  },
+  {
+    "id": "corso-esempio",
+    "esempio": true,
+    "titolo": "Corso di esempio sulle competenze digitali",
+    "tipo": "Formazione",
+    "proponente": "Ente di formazione di esempio",
+    "descrizione": "Un percorso breve per imparare strumenti digitali utili al lavoro.",
+    "scadenza": "2027-02-15",
+    "link": "https://example.com/corso"
+  }
+]

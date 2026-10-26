@@ -1,0 +1,10 @@
+[
+  {
+    "id": "notizia-esempio",
+    "esempio": true,
+    "titolo": "Notizia di esempio sul progetto",
+    "data": "2027-01-15",
+    "estratto": "Due righe che riassumono la notizia.",
+    "testo": "Il testo completo della notizia.\n\nUn secondo paragrafo con i dettagli."
+  }
+]

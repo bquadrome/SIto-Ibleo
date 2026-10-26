@@ -1,0 +1,32 @@
+[
+ {
+  "shape": "Index-First",
+  "theme": "studio",
+  "axes": "light/sans/cool",
+  "hero": "Poster",
+  "nav": "masthead",
+  "footer": "statement",
+  "imagery": "photographs, library 1 natural; marketplace scheda built",
+  "photos": [
+   "Polygonal_sandstone_and_limestone_wall.jpg"
+  ],
+  "entry": "index.html",
+  "fingerprint": "index-first/poster/masthead/statement/hubmap",
+  "sections": [
+   "Hero (hub map)",
+   "Index (six areas)",
+   "Band ink (giovani facts)",
+   "Split photo (territorio)",
+   "Split built sample (marketplace)",
+   "Schedule lead (eventi)",
+   "Table (partner)",
+   "Band field (Info Point close)",
+   "Footer statement"
+  ],
+  "signature": "la mappa dell hub: sei aree e i partner che le curano",
+  "waived": [],
+  "prompt": "Sito HUB 4.0 Ibleo da brand e docx",
+  "date": "2026-10-26",
+  "mode": "build"
+ }
+]
