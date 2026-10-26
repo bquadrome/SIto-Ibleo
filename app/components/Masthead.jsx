@@ -26,20 +26,20 @@ export default function Masthead() {
   }, [open]);
 
   return (
-    <header className="masthead proof">
-      <div className="container masthead__inner">
+    <header className="topbar">
+      <div className="container topbar__inner">
         <Wordmark />
-        <button className="masthead__toggle" type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
+        <button className="topbar__toggle" type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
           {open ? 'Chiudi' : 'Menu'}
         </button>
+        <nav className={open ? 'topbar__nav is-open' : 'topbar__nav'} id="menu" aria-label="Sezioni del sito">
+          <ul>
+            {sections.map(([to, label]) => (
+              <li key={to}><NavLink to={to}>{label}</NavLink></li>
+            ))}
+          </ul>
+        </nav>
       </div>
-      <nav className={open ? 'container masthead__nav is-open' : 'container masthead__nav'} id="menu" aria-label="Sezioni del sito">
-        <ul>
-          {sections.map(([to, label]) => (
-            <li key={to}><NavLink to={to}>{label}</NavLink></li>
-          ))}
-        </ul>
-      </nav>
     </header>
   );
 }

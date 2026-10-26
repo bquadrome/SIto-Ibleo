@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import HubMap from '../components/HubMap.jsx';
+import Icon from '../components/Icon.jsx';
 import { pageTitle } from '../lib/collections.js';
 
 export const meta = () => [
@@ -18,20 +18,39 @@ const areas = [
   ['/news', 'News', 'Aggiornamenti sul progetto.'],
 ];
 
+const checks = ['Opportunità formative e lavorative', 'Operatori ed esperienze del territorio', 'Nessuna vendita online, contatti diretti'];
+
+// Le aree nell'apertura: archi come nel riferimento, Lavoro & Competenze al centro.
+const arches = [
+  ['/territorio', 'map-pin', 'Territorio', 'Luoghi e itinerari'],
+  ['/marketplace', 'store', 'Marketplace', 'Operatori ed esperienze'],
+  ['/lavoro', 'briefcase', 'Lavoro & Competenze', 'Formazione e Job Board', true],
+  ['/eventi', 'calendar', 'Eventi e Hackathon', 'Date e iscrizioni'],
+  ['/info-point', 'info', 'Info Point', 'Domande frequenti'],
+];
+
 export default function Home() {
   return (
     <main id="main">
-      <section className="hero proof" aria-labelledby="hero-title">
-        <div className="container hero__grid">
-          <div className="hero__text">
-            <h1 id="hero-title">Il punto d’incontro dell’eccellenza</h1>
-            <p className="lead">Giovani, formazione, lavoro, operatori e territorio ibleo in un’unica piattaforma.</p>
-            <div className="actions">
-              <Link className="btn btn--primary" to="/progetto">Scopri il progetto</Link>
-            </div>
-          </div>
-          <HubMap />
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="container hero__text">
+          <h1 id="hero-title">Il punto d’incontro dell’eccellenza</h1>
+          <p className="lead">Lavoro, formazione, eventi e operatori del territorio ibleo, raccolti in un’unica piattaforma.</p>
+          <Link className="btn btn--hero" to="/progetto">Scopri il progetto</Link>
+          <ul className="hero__checks">
+            {checks.map((c) => <li key={c}><Icon name="circle-check" size={16} />{c}</li>)}
+          </ul>
         </div>
+        <ul className="arches" aria-label="Accesso rapido alle aree">
+          {arches.map(([to, icon, name, line, lead]) => (
+            <li key={to} className={lead ? 'arch arch--lead' : 'arch'}>
+              <Link to={to}>
+                <span className="arch__mark" aria-hidden="true"><Icon name={icon} size={32} /></span>
+                <span className="arch__chip"><b>{name}</b><small>{line}</small></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="intro" aria-labelledby="intro-title">
