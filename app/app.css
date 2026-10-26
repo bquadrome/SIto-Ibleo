@@ -1,13 +1,15 @@
 /* Hallmark · shape: Index-First (the home is the spec’s accesso rapido) · genre: editorial · theme: Studio (deal 1/3, seed hub-territoriale-digitale-per-66c2·9f6d56d1·2026-10-26·r0) · job: join · draw: adb474
- * hero: Corridor, centred on a dark grid, after the user’s reference · nav: edge-aligned bar on navy · footer: mast · imagery: none · signature: le aree come archi in fondo all’apertura, Lavoro & Competenze al centro, ciascuna con i tre cerchi del marchio · sections: 3 by request, the spec and nothing more
+ * hero: Corridor, centred on a dark grid, after the user’s reference · nav: edge-aligned bar on navy · footer: mast · imagery: photographs, library 5, mono (lead card tinted teal) · stand-ins in data-slot area-* · signature: le aree come archi in fondo all’apertura, Lavoro & Competenze al centro, ciascuna con i tre cerchi del marchio · sections: 3 by request, the spec and nothing more
  * axes: light/sans/cool · posture: full palette (navy ink, teal signal, oro seal, sabbia field) · brand: HUB 4.0 Ibleo (spec 2026-10-26) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a portal home risks a generic link grid; led with the real partner-to-area map from the brief instead of feature tiles */
 /* Hallmark · dismissed 41 · teal never carries text on its own fill on this page; buttons are navy with paper type, teal is rings, traces and underlines only */
 /* Hallmark · dismissed 28a · listing card images sit below the page head and the filter row, never the LCP */
 /* Hallmark · dismissed 77 · the user asked for the spec and nothing more: hero, presentazione sintetica, accesso rapido */
-/* Hallmark · dismissed 40 · on .arch--lead only the 32px icon is on-ink over teal (graphic, 3:1); the chip text sits on paper */
 /* Hallmark · answered F4 · the home carries one filled button (.btn--hero); .btn--primary lives on the schede, never beside it */
 /* Hallmark · answered F15 · 24px is the arch row, a hero object; sections keep the 32px column gap */
+/* Hallmark · dismissed 23 · the teal over 5% is the lead arch, a declared surface under the full-palette posture, passing through the first screen */
+/* Hallmark · waive 44c · the card row sits under the centred text and bleeds edge to edge, as in the user’s reference · the user asked for a hero taller than the screen with the cards resting on its bottom edge */
+/* Hallmark · user override 18 · no pause control and no pause on hover, at the user’s request; the row still stops on keyboard focus, off screen and under reduced motion */
 /* Hallmark · font slot: Paralucent Stencil (lettering) not supplied; Saira Stencil One stands in on the wordmark until the SVG logo lands */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -58,7 +60,7 @@
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); }
 
 /* ---------- Hero: centred on a dark grid, the areas as arches along the bottom ---------- */
-.hero { position: relative; overflow: hidden; padding-top: var(--space-3xl); color: var(--color-on-ink); --color-focus: var(--color-focus-on-ink);
+.hero { position: relative; overflow: hidden; padding-top: var(--space-2xl); color: var(--color-on-ink); --color-focus: var(--color-focus-on-ink);
   background-color: var(--color-ink);
   background-image:
     linear-gradient(var(--color-hero-grid) 1px, transparent 1px),
@@ -67,32 +69,40 @@
   background-size: 64px 64px, 64px 64px, 100% 100%;
   background-position: center top; }
 .hero__text { display: grid; justify-items: center; gap: var(--space-lg); text-align: center; }
-.hero h1 { color: var(--color-on-ink); font-size: clamp(2.75rem, 4vw + 0.75rem, 4.5rem); line-height: 1.04; max-width: 16ch; }
+.hero h1 { color: var(--color-on-ink); font-size: clamp(2.75rem, 4vw + 0.75rem, 4.5rem); font-weight: 500; line-height: 1; max-width: 16ch; }
 .hero .lead { color: var(--color-on-ink-2); max-width: 46ch; }
-.btn--hero { margin-top: var(--space-xs); background: var(--color-accent-text); border-color: var(--color-accent); color: var(--color-on-ink); }
-.btn--hero::after { border-color: color-mix(in oklab, var(--color-on-ink) 22%, transparent); }
-.btn--hero:hover { background: color-mix(in oklab, var(--color-accent-text) 80%, var(--color-ink)); }
+.btn--hero { isolation: isolate; margin-top: var(--space-xs); transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); border-radius: 8px; border: 0; box-shadow: inset 0 2px 0 color-mix(in oklab, var(--color-paper-hi) 20%, transparent), 0 6px 24px -6px color-mix(in oklab, var(--color-shadow) 45%, transparent), 0 1px 4px color-mix(in oklab, var(--color-shadow) 24%, transparent); color: var(--color-on-ink); background-color: var(--color-accent-text); background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-accent-text) 55%, var(--color-accent)) 0%, color-mix(in oklab, var(--color-accent-text) 82%, var(--color-ink)) 100%); }
+/* In hover il pulsante si schiarisce (velo chiaro in dissolvenza, dietro al testo) e si solleva */
+.btn--hero::after { content: ""; position: absolute; inset: 0; z-index: -1; display: block; border: 0; border-radius: inherit; background: var(--color-paper-hi); opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.btn--hero:hover { background-color: var(--color-accent-text); background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-accent-text) 55%, var(--color-accent)) 0%, color-mix(in oklab, var(--color-accent-text) 82%, var(--color-ink)) 100%); transform: translateY(-2px); box-shadow: inset 0 2px 0 color-mix(in oklab, var(--color-paper-hi) 20%, transparent), 0 12px 28px -8px color-mix(in oklab, var(--color-shadow) 55%, transparent), 0 2px 6px color-mix(in oklab, var(--color-shadow) 24%, transparent); }
+.btn--hero:hover::after { opacity: 0.12; }
+.btn--hero:active { transform: translateY(0); transition-duration: var(--dur-micro); }
+@media (prefers-reduced-motion: reduce) { .btn--hero, .btn--hero::after { transition: none; } .btn--hero:hover { transform: none; } }
 .hero__checks { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-xl); margin: var(--space-xs) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-on-ink-2); }
 .hero__checks li { display: inline-flex; align-items: center; gap: var(--space-xs); }
-.hero__checks .icon { flex-shrink: 0; color: var(--color-accent); }
+.hero__checks .icon { flex-shrink: 0; color: currentColor; }
 
-.arches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-lg); max-width: var(--container); margin: var(--space-2xl) auto 0; padding: 0 var(--gutter); list-style: none; transform: translateY(var(--space-2xl)); }
-.arch > a { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 296px; padding: var(--space-xl) var(--space-sm) var(--space-3xl); border-radius: 200px 200px 0 0; background: var(--color-paper-2); color: var(--color-ink); text-decoration: none; transition: transform var(--dur-short) var(--ease-out); }
-.arch > a:hover { transform: translateY(calc(-1 * var(--space-xs))); }
-.arch > a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-.arch__mark { display: grid; place-items: center; width: 132px; height: 120px;
-  background:
-    radial-gradient(circle 40px at 50% 36%, var(--color-seal-soft) 97%, transparent 100%),
-    radial-gradient(circle 40px at 36% 62%, var(--color-seal-soft) 97%, transparent 100%),
-    radial-gradient(circle 40px at 64% 62%, var(--color-seal-soft) 97%, transparent 100%); }
-.arch__chip { display: grid; justify-items: center; gap: var(--space-3xs); max-width: 100%; padding: var(--space-sm) var(--space-lg); border-radius: 999px; background: var(--color-paper-hi); box-shadow: var(--shadow-sheet); text-align: center; }
-.arch__chip b { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); }
-.arch__chip small { font-size: var(--text-xs); color: var(--color-muted); }
-.arch--lead > a { background: var(--color-accent); color: var(--color-on-ink); }
-.arch--lead .arch__mark { background:
-    radial-gradient(circle 40px at 50% 36%, color-mix(in oklab, var(--color-on-ink) 22%, transparent) 97%, transparent 100%),
-    radial-gradient(circle 40px at 36% 62%, color-mix(in oklab, var(--color-on-ink) 22%, transparent) 97%, transparent 100%),
-    radial-gradient(circle 40px at 64% 62%, color-mix(in oklab, var(--color-on-ink) 22%, transparent) 97%, transparent 100%); }
+/* Le card ad arco del riferimento: foto in bianco e nero, la card in evidenza a colori su teal, senza etichette (su richiesta).
+   La fila scorre all'infinito (sei copie traslate di metà) ed è appoggiata al bordo inferiore dell'apertura. */
+/* Hero alta uno schermo sotto la barra: testo in alto, fila di card in fondo; le card prendono l’altezza che resta (tra 260 e 404px) */
+.hero { min-height: calc(100svh - var(--nav-height)); display: flex; flex-direction: column; padding-bottom: var(--space-xl); --arch-h: clamp(260px, calc(100svh - var(--nav-height) - 520px), 404px); }
+.arches { position: relative; margin-top: auto; padding-top: var(--space-xl); }
+.arches__viewport { overflow: hidden; }
+.arches__track { display: flex; width: max-content; margin: 0; padding: 0; list-style: none; animation: arches-scroll 90s linear infinite; animation-play-state: paused; }
+.arches.is-running .arches__track { animation-play-state: running; }
+@keyframes arches-scroll { to { transform: translateX(-50%); } }
+.arch { flex: 0 0 auto; width: calc(var(--arch-h) * 0.65); margin-right: var(--space-lg); }
+.arch > a { position: relative; display: block; height: var(--arch-h); border-radius: 999px; overflow: hidden; background: var(--color-paper-3); color: var(--color-ink); text-decoration: none; }
+.arch > a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+.arch__photo { position: absolute; inset: 0; display: block; }
+.arch__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+.arch--lead .arch__photo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--color-accent); mix-blend-mode: color; pointer-events: none; }
+.arch--lead .arch__photo img { filter: grayscale(1) brightness(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .arches__track { animation: none; }
+  .arches__viewport { overflow-x: auto; }
+  .arch[aria-hidden="true"] { display: none; }
+}
 
 /* ---------- Sections ---------- */
 main > section:not(.band):not(.hero):not(.page-head):not(.page-body) { padding-block: var(--section-gap-s); }
@@ -133,6 +143,8 @@ h2 + .lead { margin-top: var(--space-md); }
 .footer__nav a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; }
 .footer__nav a:focus-visible, .footer a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .footer__legal { grid-column: 10 / -1; display: grid; gap: var(--space-sm); align-content: start; font-size: var(--text-sm); color: var(--color-ink-2); }
+.footer__credits { color: var(--color-muted); font-size: var(--text-xs); }
+.footer__credits a { color: inherit; }
 
 /* ---------- Inner pages ---------- */
 .page-head { padding-block: var(--space-3xl) var(--space-2xl); }
@@ -208,9 +220,7 @@ h2 + .lead { margin-top: var(--space-md); }
   .topbar__nav li + li { border-top: var(--rule-hair) solid var(--color-rule-on-ink); }
   .topbar__nav a { width: 100%; min-height: 52px; font-size: var(--text-md); }
   .hero { padding-top: var(--space-2xl); }
-  .arches { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 200px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-2xl); }
-  .arch { scroll-snap-align: start; }
-  .arch > a { height: 280px; }
+  .hero { --arch-h: 320px; }
   .index a { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); padding-block: var(--space-lg); }
   .index h3 { font-size: var(--text-2xl); }
   .page-head__inner, .detail, .intro__grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xl); }

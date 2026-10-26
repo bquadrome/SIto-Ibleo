@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import Icon from '../components/Icon.jsx';
+import ArchMarquee from '../components/ArchMarquee.jsx';
 import { pageTitle } from '../lib/collections.js';
 
 export const meta = () => [
@@ -20,13 +21,13 @@ const areas = [
 
 const checks = ['Opportunità formative e lavorative', 'Operatori ed esperienze del territorio', 'Nessuna vendita online, contatti diretti'];
 
-// Le aree nell'apertura: archi come nel riferimento, Lavoro & Competenze al centro.
+// Le aree nell'apertura: card ad arco con foto, come nel riferimento; Lavoro & Competenze evidenziata.
 const arches = [
-  ['/territorio', 'map-pin', 'Territorio', 'Luoghi e itinerari'],
-  ['/marketplace', 'store', 'Marketplace', 'Operatori ed esperienze'],
-  ['/lavoro', 'briefcase', 'Lavoro & Competenze', 'Formazione e Job Board', true],
-  ['/eventi', 'calendar', 'Eventi e Hackathon', 'Date e iscrizioni'],
-  ['/info-point', 'info', 'Info Point', 'Domande frequenti'],
+  ['/territorio', '/img/aree/territorio.webp', 'Territorio', 'Luoghi e itinerari'],
+  ['/marketplace', '/img/aree/marketplace.webp', 'Marketplace', 'Operatori ed esperienze'],
+  ['/lavoro', '/img/aree/lavoro.webp', 'Lavoro & Competenze', 'Formazione e Job Board', true],
+  ['/eventi', '/img/aree/eventi.webp', 'Eventi e Hackathon', 'Date e iscrizioni'],
+  ['/info-point', '/img/aree/info-point.webp', 'Info Point', 'Domande frequenti'],
 ];
 
 export default function Home() {
@@ -41,16 +42,7 @@ export default function Home() {
             {checks.map((c) => <li key={c}><Icon name="circle-check" size={16} />{c}</li>)}
           </ul>
         </div>
-        <ul className="arches" aria-label="Accesso rapido alle aree">
-          {arches.map(([to, icon, name, line, lead]) => (
-            <li key={to} className={lead ? 'arch arch--lead' : 'arch'}>
-              <Link to={to}>
-                <span className="arch__mark" aria-hidden="true"><Icon name={icon} size={32} /></span>
-                <span className="arch__chip"><b>{name}</b><small>{line}</small></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ArchMarquee items={arches} />
       </section>
 
       <section className="intro" aria-labelledby="intro-title">
