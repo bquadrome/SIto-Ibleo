@@ -1,15 +1,25 @@
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
+import { MotionConfig } from 'framer-motion';
 import Masthead from './components/Masthead.jsx';
 import Footer from './components/Footer.jsx';
+import { useSmoothScroll } from './components/Motion.jsx';
+import 'lenis/dist/lenis.css';
 import './app.css';
 
 export const links = () => [
+  { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+  { rel: 'icon', href: '/favicon-48.png', sizes: '48x48', type: 'image/png' },
+  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-  { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Saira+Stencil+One&display=swap' },
+  { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap' },
 ];
 
+// Il pannello admin è uno strumento di lavoro: niente header, footer e scorrimento morbido del sito.
+const useIsAdmin = () => useLocation().pathname.split('/')[1] === 'admin';
+
 export function Layout({ children }) {
+  const admin = useIsAdmin();
   return (
     <html lang="it">
       <head>
@@ -17,12 +27,15 @@ export function Layout({ children }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        <noscript dangerouslySetInnerHTML={{ __html: '<style>[data-reveal]{opacity:1!important;transform:none!important}.faq__panel{height:auto!important;opacity:1!important}</style>' }} />
       </head>
       <body>
         <a className="skip" href="#main">Vai al contenuto</a>
-        <Masthead />
-        {children}
-        <Footer />
+        <MotionConfig reducedMotion="user">
+          {admin ? null : <Masthead />}
+          {children}
+          {admin ? null : <Footer />}
+        </MotionConfig>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -31,6 +44,7 @@ export function Layout({ children }) {
 }
 
 export default function App() {
+  useSmoothScroll(!useIsAdmin());
   return <Outlet />;
 }
 
@@ -38,6 +52,7 @@ export function ErrorBoundary({ error }) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   return (
     <main id="main">
+      <title>{`${notFound ? 'Pagina non trovata' : 'Errore'}, HUB 4.0 Ibleo`}</title>
       <section className="page-head proof">
         <div className="container page-head__inner">
           <h1>{notFound ? 'Pagina non trovata' : 'Qualcosa non ha funzionato'}</h1>

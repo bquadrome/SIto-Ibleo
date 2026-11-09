@@ -1,7 +1,6 @@
 [
   {
     "id": "tirocinio-esempio",
-    "esempio": true,
     "titolo": "Tirocinio di esempio nell’accoglienza turistica",
     "tipo": "Lavoro",
     "proponente": "Ente di esempio",
@@ -12,12 +11,29 @@
   },
   {
     "id": "corso-esempio",
-    "esempio": true,
     "titolo": "Corso di esempio sulle competenze digitali",
     "tipo": "Formazione",
     "proponente": "Ente di formazione di esempio",
     "descrizione": "Un percorso breve per imparare strumenti digitali utili al lavoro.",
     "scadenza": "2027-02-15",
     "link": "https://example.com/corso"
+  },
+  {
+    "id": "bando-esempio",
+    "titolo": "Bando di esempio per giovani imprese del territorio",
+    "tipo": "Bando",
+    "proponente": "Comune di esempio",
+    "descrizione": "Contributi per avviare un’attività nel territorio ibleo: requisiti, importi e modalità di domanda.",
+    "scadenza": "2027-01-20",
+    "link": "https://example.com/bando"
+  },
+  {
+    "id": "stagione-esempio",
+    "titolo": "Offerta di esempio per addetto sala e accoglienza",
+    "tipo": "Lavoro",
+    "proponente": "Struttura ricettiva di esempio",
+    "descrizione": "Posizione stagionale con formazione iniziale in struttura.",
+    "scadenza": "2026-11-20",
+    "contatto": "lavora@example.com"
   }
 ]

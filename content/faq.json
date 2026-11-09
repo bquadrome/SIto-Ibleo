@@ -1,7 +1,34 @@
 [
   {
-    "esempio": true,
-    "domanda": "Domanda di esempio?",
-    "risposta": "Risposta di esempio, breve e pratica."
+    "domanda": "Che cos’è HUB 4.0 Ibleo?",
+    "risposta": "Un sistema territoriale che mette in relazione giovani, opportunità formative e lavorative, operatori economici, patrimonio culturale e turistico e strumenti digitali."
+  },
+  {
+    "domanda": "A chi si rivolge?",
+    "risposta": "A giovani e NEET che cercano formazione, tirocini e lavoro, agli operatori locali che vogliono farsi conoscere e ai visitatori che vogliono scoprire il territorio ibleo."
+  },
+  {
+    "domanda": "Chi promuove il progetto?",
+    "risposta": "L’Associazione Giovanile NOEMA è capofila, insieme a Comune di Acate e Consulta Giovanile, Metaeuropa Sviluppo e Territorio e Growth South."
+  },
+  {
+    "domanda": "Dove trovo le opportunità di lavoro e formazione?",
+    "risposta": "Nella Job Board di Lavoro & Competenze, dove puoi filtrare per tipo di opportunità. Le scadenze più vicine sono anche in home."
+  },
+  {
+    "domanda": "Come mi candido a un’opportunità?",
+    "risposta": "Apri la pagina dell’opportunità: nel riquadro “Come candidarsi” trovi il contatto o il pulsante Candidati. La candidatura arriva direttamente al soggetto proponente."
+  },
+  {
+    "domanda": "Come mi iscrivo a un evento o all’Hackathon?",
+    "risposta": "Apri la pagina dell’evento: nel riquadro “Come iscriversi” trovi le indicazioni, il contatto e, quando previsto, il pulsante Iscriviti."
+  },
+  {
+    "domanda": "Posso acquistare o pagare online nel Marketplace?",
+    "risposta": "No. Il Marketplace non prevede vendite né pagamenti online: raccoglie operatori, attività, esperienze e pacchetti, e per informazioni si contatta direttamente l’operatore."
+  },
+  {
+    "domanda": "Come contatto un operatore?",
+    "risposta": "Apri la sua pagina nel Marketplace: nel riquadro “Contatti” trovi i recapiti che ha indicato, come telefono, email e sito."
   }
 ]

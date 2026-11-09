@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link } from '../components/PageLink.jsx';
 import PageHead from '../components/PageHead.jsx';
 import { pageTitle } from '../lib/collections.js';
 

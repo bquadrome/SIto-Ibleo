@@ -1,0 +1,515 @@
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { areas, oggi, pageTitle, value } from '../lib/collections.js';
+import { homeEventi, homeNews, homeOperatori, homeOpportunita } from '../lib/home.js';
+import { getSupabase } from '../lib/supabase.js';
+import { useHydrated } from '../lib/useHydrated.js';
+
+export const meta = () => [{ title: pageTitle('Admin') }, { name: 'robots', content: 'noindex' }];
+
+const MAX_VETRINA = 4;
+const MAX_FOTO_MB = 5;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+// Supabase Auth accede solo con l'email: il nome utente diventa un'email tecnica, mai mostrata e mai usata per scrivere.
+// .invalid è riservato (RFC 2606): nessuno può registrare il dominio e ricevere i messaggi al posto dell'admin.
+const USERNAME_DOMAIN = 'admin.hub40ibleo.invalid';
+const usernameToEmail = (username) => `${username.trim().toLowerCase()}@${USERNAME_DOMAIN}`;
+const usernameOf = (email = '') => email.replace(`@${USERNAME_DOMAIN}`, '');
+
+// Una scheda per collezione: quali campi ha il modulo e quali contenuti finiscono in home.
+const TABS = [
+  {
+    key: 'opportunita', area: 'lavoro', label: 'Opportunità', singular: 'opportunità', titleField: 'titolo', dateField: 'scadenza', dateLabel: 'Scade',
+    rule: 'In home vanno le 4 con la scadenza più vicina, ancora aperte. Nella Job Board ci sono tutte.',
+    inHome: (items, today) => homeOpportunita(items, today),
+    fields: [
+      { name: 'titolo', label: 'Titolo', required: true },
+      { name: 'tipo', label: 'Tipo', type: 'select', options: areas.lavoro.filter.options, required: true },
+      { name: 'proponente', label: 'Soggetto proponente' },
+      { name: 'luogo', label: 'Comune', hint: 'Con il proponente, serve a Google per mostrare le offerte di lavoro.' },
+      { name: 'scadenza', label: 'Scadenza', type: 'date', required: true },
+      { name: 'descrizione', label: 'Descrizione breve', type: 'textarea', rows: 3, hint: 'Compare nell’elenco.' },
+      { name: 'testo', label: 'Testo completo', type: 'textarea', rows: 8, hint: 'Compare nella pagina dedicata. Separa i paragrafi con una riga vuota.' },
+      { name: 'immagini', label: 'Immagini', type: 'images' },
+      { name: 'contatto', label: 'Contatto', hint: 'Email o telefono per candidarsi.' },
+      { name: 'link', label: 'Link per candidarsi', type: 'url' },
+    ],
+  },
+  {
+    key: 'eventi', area: 'eventi', label: 'Eventi', singular: 'evento', titleField: 'titolo', dateField: 'data', dateLabel: 'Data',
+    rule: 'In home vanno l’evento in evidenza scelto da voi e i 3 più vicini, esclusa l’evidenza. In Eventi ci sono tutti.',
+    inHome: (items, today) => { const { evidenza, altri } = homeEventi(items, today); return evidenza ? [evidenza, ...altri] : altri; },
+    fields: [
+      { name: 'titolo', label: 'Titolo', required: true },
+      { name: 'tipo', label: 'Tipo', suggestions: ['Hackathon', 'Incontro', 'Laboratorio'] },
+      { name: 'data', label: 'Data', type: 'date', required: true },
+      { name: 'luogo', label: 'Luogo' },
+      { name: 'descrizione', label: 'Descrizione breve', type: 'textarea', rows: 3, hint: 'Compare nell’elenco e nell’evidenza in home.' },
+      { name: 'testo', label: 'Testo completo', type: 'textarea', rows: 8, hint: 'Compare nella pagina dedicata. Separa i paragrafi con una riga vuota.' },
+      { name: 'immagini', label: 'Immagini', type: 'images' },
+      { name: 'iscrizione', label: 'Come iscriversi', type: 'textarea', rows: 3, hint: 'Costo, posti, termini e cosa serve per partecipare.' },
+      { name: 'contatto', label: 'Contatto per le iscrizioni', hint: 'Email o telefono.' },
+      { name: 'link', label: 'Link per iscriversi', type: 'url', hint: 'Modulo o pagina esterna: mostra il pulsante Iscriviti.' },
+    ],
+  },
+  {
+    key: 'operatori', area: 'marketplace', label: 'Operatori', singular: 'operatore', titleField: 'nome',
+    rule: `In home vanno solo gli operatori scelti per la vetrina, massimo ${MAX_VETRINA}. Nel Marketplace ci sono tutti.`,
+    inHome: (items) => homeOperatori(items),
+    fields: [
+      { name: 'nome', label: 'Nome', required: true },
+      { name: 'categoria', label: 'Categoria', type: 'select', options: areas.marketplace.filter.options, required: true },
+      { name: 'descrizione', label: 'Descrizione breve', type: 'textarea', rows: 3, hint: 'Compare nell’elenco e nella vetrina.' },
+      { name: 'testo', label: 'Testo completo', type: 'textarea', rows: 8, hint: 'Compare nella pagina dedicata. Separa i paragrafi con una riga vuota.' },
+      { name: 'foto', label: 'Foto', type: 'images' },
+      { name: 'servizi', label: 'Servizi, prodotti ed esperienze', type: 'list' },
+      { name: 'pacchetti', label: 'Pacchetti e proposte', type: 'list' },
+      { name: 'indirizzo', label: 'Indirizzo', hint: 'Via, numero e comune. Serve a Google per riconoscere l’attività.' },
+      { name: 'telefono', label: 'Telefono', type: 'tel' },
+      { name: 'email', label: 'Email', type: 'email' },
+      { name: 'sito', label: 'Sito web', type: 'url' },
+      { name: 'social', label: 'Social', type: 'url' },
+      { name: 'lat', label: 'Latitudine', type: 'number', hint: 'Con la longitudine mostra la mappa nella scheda.' },
+      { name: 'lon', label: 'Longitudine', type: 'number' },
+      { name: 'link', label: 'Link per richiedere informazioni', type: 'url' },
+    ],
+  },
+  {
+    key: 'news', area: 'news', label: 'News', singular: 'news', titleField: 'titolo', dateField: 'data', dateLabel: 'Pubblicata',
+    rule: 'In home vanno le 3 più recenti. In News ci sono tutte.',
+    inHome: (items) => homeNews(items),
+    defaults: () => ({ data: oggi() }),
+    fields: [
+      { name: 'titolo', label: 'Titolo', required: true },
+      { name: 'data', label: 'Data', type: 'date', required: true },
+      { name: 'estratto', label: 'Estratto', type: 'textarea', rows: 3, hint: 'Compare nell’elenco e in home.' },
+      { name: 'testo', label: 'Testo completo', type: 'textarea', rows: 10, hint: 'Compare nella pagina dedicata. Separa i paragrafi con una riga vuota.' },
+      { name: 'immagini', label: 'Immagini', type: 'images' },
+    ],
+  },
+];
+
+const imagesField = (tab) => tab.fields.find((f) => f.type === 'images');
+
+// Cancella i file dal bucket e dice se ci è riuscita: lo Storage può rispondere senza errore e senza cancellare nulla.
+// Gli indirizzi fuori dal bucket vengono ignorati.
+async function removeFiles(supabase, urls) {
+  const marker = '/storage/v1/object/public/media/';
+  const paths = urls.filter((u) => u.includes(marker)).map((u) => u.split(marker)[1]);
+  if (!paths.length) return true;
+  const { data, error } = await supabase.storage.from('media').remove(paths);
+  return !error && data?.length === paths.length;
+}
+
+// Dalla scheda ai valori del modulo: tutto stringa, le liste una voce per riga.
+function toForm(tab, item = {}) {
+  const base = { ...(item.id ? {} : tab.defaults?.()), ...item };
+  const form = Object.fromEntries(tab.fields.map((f) => {
+    const v = base[f.name];
+    if (f.type === 'images') return [f.name, v || []];
+    if (f.type === 'list') return [f.name, (v || []).join('\n')];
+    return [f.name, v ?? ''];
+  }));
+  return imagesField(tab) ? { ...form, alt: base.alt || {} } : form;
+}
+
+// Dal modulo alla tabella: i campi vuoti diventano null, così il sito li tratta come assenti.
+function toRow(tab, form) {
+  const row = Object.fromEntries(tab.fields.map((f) => {
+    const v = form[f.name];
+    if (f.type === 'images') return [f.name, v];
+    if (f.type === 'list') return [f.name, v.split('\n').map((s) => s.trim()).filter(Boolean)];
+    if (f.type === 'number') return [f.name, v === '' ? null : Number(v)];
+    const s = String(v).trim();
+    return [f.name, s === '' ? null : s];
+  }));
+  const field = imagesField(tab);
+  if (!field) return row;
+  // Si salvano solo le descrizioni delle foto rimaste nella scheda.
+  const alt = Object.fromEntries(row[field.name].map((u) => [u, (form.alt[u] || '').trim()]).filter(([, text]) => text));
+  return { ...row, alt };
+}
+
+function slugify(text) {
+  return String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70).replace(/-+$/, '') || 'scheda';
+}
+
+function uniqueId(title, items) {
+  const taken = new Set(items.map((i) => i.id));
+  const base = slugify(title);
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}
+
+export default function Admin() {
+  const hydrated = useHydrated();
+  const [supabase, setSupabase] = useState(null);
+  const [session, setSession] = useState(undefined);
+  const [isAdmin, setIsAdmin] = useState(null);
+
+  useEffect(() => {
+    if (!hydrated) return undefined;
+    let unsubscribe;
+    let alive = true;
+    getSupabase().then(async (sb) => {
+      if (!alive) return;
+      setSupabase(sb);
+      const { data } = await sb.auth.getSession();
+      if (alive) setSession(data.session);
+      unsubscribe = sb.auth.onAuthStateChange((_event, next) => setSession(next)).data.subscription.unsubscribe;
+    });
+    return () => { alive = false; unsubscribe?.(); };
+  }, [hydrated]);
+
+  const userId = session?.user?.id;
+  useEffect(() => {
+    if (!supabase || !userId) { setIsAdmin(null); return; }
+    let alive = true;
+    supabase.from('admins').select('user_id').eq('user_id', userId).maybeSingle()
+      .then(({ data }) => { if (alive) setIsAdmin(Boolean(data)); });
+    return () => { alive = false; };
+  }, [supabase, userId]);
+
+  if (!hydrated || !supabase || session === undefined) return <main id="main" className="admin admin--center"><p>Caricamento…</p></main>;
+  if (!session) return <Login supabase={supabase} />;
+  if (isAdmin === null) return <main id="main" className="admin admin--center"><p>Controllo dei permessi…</p></main>;
+  if (!isAdmin) {
+    return (
+      <main id="main" className="admin admin--center">
+        <div className="admin-card">
+          <h1>Accesso non abilitato</h1>
+          <p>L’utente {usernameOf(session.user.email)} non è abilitato: manca nella tabella admins su Supabase.</p>
+          <button type="button" className="btn" onClick={() => supabase.auth.signOut()}>Esci</button>
+        </div>
+      </main>
+    );
+  }
+  return <Panel supabase={supabase} username={usernameOf(session.user.email)} />;
+}
+
+function Login({ supabase }) {
+  const id = useId();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setBusy(true);
+    setError('');
+    const { error: err } = await supabase.auth.signInWithPassword({ email: usernameToEmail(f.get('username')), password: f.get('password') });
+    if (err) { setError('Nome utente o password non corretti.'); setBusy(false); }
+  }
+
+  return (
+    <main id="main" className="admin admin--center">
+      <form className="admin-card" onSubmit={submit}>
+        <h1>Pannello admin</h1>
+        <div className="field"><label htmlFor={`${id}-u`}>Nome utente</label><input id={`${id}-u`} name="username" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck="false" required /></div>
+        <div className="field"><label htmlFor={`${id}-p`}>Password</label><input id={`${id}-p`} name="password" type="password" autoComplete="current-password" required /></div>
+        {error ? <p className="admin-error" role="alert">{error}</p> : null}
+        <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Accesso…' : 'Accedi'}</button>
+        <Link className="link" to="/">Torna al sito</Link>
+      </form>
+    </main>
+  );
+}
+
+function Panel({ supabase, username }) {
+  const [tabKey, setTabKey] = useState(TABS[0].key);
+  const [data, setData] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const tab = TABS.find((t) => t.key === tabKey);
+
+  const load = useCallback(async () => {
+    const results = await Promise.all(TABS.map((t) => supabase.from(t.key).select('*')));
+    const failed = results.find((r) => r.error);
+    if (failed) { setNotice({ error: true, text: 'Non riesco a leggere i contenuti. Ricarica la pagina.' }); return; }
+    setData(Object.fromEntries(TABS.map((t, i) => [t.key, results[i].data])));
+  }, [supabase]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const items = data?.[tabKey];
+
+  function openTab(key) {
+    setTabKey(key);
+    setEditing(null);
+    setNotice(null);
+  }
+
+  return (
+    <div className="admin">
+      <header className="admin-bar">
+        <p className="admin-bar__brand">HUB 4.0 Ibleo · Admin</p>
+        <nav className="admin-tabs" aria-label="Contenuti">
+          {TABS.map((t) => (
+            <button key={t.key} type="button" className="admin-tab" aria-current={t.key === tabKey ? 'page' : undefined} onClick={() => openTab(t.key)}>
+              {t.label}{data ? <span className="admin-tab__n">{data[t.key].length}</span> : null}
+            </button>
+          ))}
+        </nav>
+        <div className="admin-bar__user">
+          <a className="link" href="/" target="_blank" rel="noopener">Vedi il sito</a>
+          <span className="admin-bar__email">{username}</span>
+          <button type="button" className="link admin-linkbtn" onClick={() => supabase.auth.signOut()}>Esci</button>
+        </div>
+      </header>
+
+      <main id="main" className="admin-main">
+        {notice ? <p className={notice.error ? 'admin-error' : 'admin-ok'} role="status">{notice.text}</p> : null}
+        {!items ? <p>Caricamento…</p> : editing ? (
+          <Editor
+            key={`${tabKey}-${editing.id || 'new'}`}
+            supabase={supabase}
+            tab={tab}
+            item={editing.id ? editing : null}
+            items={items}
+            onCancel={() => setEditing(null)}
+            onSaved={async (text, error = false) => { await load(); setEditing(null); setNotice({ text, error }); }}
+          />
+        ) : (
+          <List
+            supabase={supabase}
+            tab={tab}
+            items={items}
+            onNew={() => { setNotice(null); setEditing({}); }}
+            onEdit={(item) => { setNotice(null); setEditing(item); }}
+            reload={load}
+            setNotice={setNotice}
+          />
+        )}
+      </main>
+    </div>
+  );
+}
+
+function List({ supabase, tab, items, onNew, onEdit, reload, setNotice }) {
+  const today = oggi();
+  const sorted = useMemo(() => {
+    const sort = areas[tab.area].sort;
+    const list = [...items].sort((a, b) => a[tab.titleField].localeCompare(b[tab.titleField], 'it'));
+    if (sort) list.sort(sort);
+    return list.sort((a, b) => Number(a.esempio) - Number(b.esempio));
+  }, [items, tab]);
+  const inHome = new Set(tab.inHome(items, today).map((i) => i.id));
+  const vetrina = items.filter((o) => o.vetrina && !o.esempio).length;
+
+  async function update(item, patch, text) {
+    const { error } = await supabase.from(tab.key).update(patch).eq('id', item.id);
+    setNotice(error ? { error: true, text: error.message } : { text });
+    await reload();
+  }
+
+  async function remove(item) {
+    if (!window.confirm(`Eliminare definitivamente “${item[tab.titleField]}”? Non si può annullare.`)) return;
+    const { error } = await supabase.from(tab.key).delete().eq('id', item.id);
+    if (error) {
+      setNotice({ error: true, text: error.message });
+    } else {
+      const field = imagesField(tab);
+      const removed = !field || await removeFiles(supabase, item[field.name] || []);
+      setNotice(removed ? { text: 'Scheda eliminata.' } : { error: true, text: 'Scheda eliminata, ma le foto sono rimaste online: eliminale dallo Storage di Supabase.' });
+    }
+    await reload();
+  }
+
+  return (
+    <>
+      <div className="admin-head">
+        <div>
+          <h1>{tab.label}</h1>
+          <p className="admin-rule">{tab.rule}{tab.key === 'operatori' ? ` Scelti: ${vetrina} di ${MAX_VETRINA}.` : ''}</p>
+        </div>
+        <button type="button" className="btn btn--primary" onClick={onNew}>Aggiungi {tab.singular}</button>
+      </div>
+
+      {sorted.length ? (
+        <ul className="admin-list">
+          {sorted.map((item) => {
+            const date = tab.dateField && item[tab.dateField];
+            const past = date && tab.key !== 'news' && date < today;
+            return (
+              <li key={item.id} className="admin-row">
+                <div className="admin-row__body">
+                  <h2>{item[tab.titleField]}</h2>
+                  <p className="admin-row__meta">
+                    {[date ? `${tab.dateLabel}: ${value(item, tab.dateField, 'date')}` : '', item[areas[tab.area].kicker], item.luogo].filter(Boolean).join(' · ')}
+                  </p>
+                  <p className="admin-tags">
+                    {inHome.has(item.id) ? <span className="admin-tag admin-tag--home">In home</span> : null}
+                    {item.evidenza ? <span className="admin-tag admin-tag--seal">In evidenza</span> : null}
+                    {item.vetrina ? <span className="admin-tag admin-tag--seal">In vetrina</span> : null}
+                    {past ? <span className="admin-tag">{tab.key === 'opportunita' ? 'Scaduta' : 'Passato'}</span> : null}
+                    {item.esempio ? <span className="admin-tag">Esempio, visibile solo con ?anteprima</span> : null}
+                  </p>
+                </div>
+                <div className="admin-row__actions">
+                  {tab.key === 'eventi' && !item.esempio ? (
+                    <button type="button" className="btn" disabled={past && !item.evidenza}
+                      onClick={() => update(item, { evidenza: !item.evidenza }, item.evidenza ? 'Evidenza tolta.' : 'Evento messo in evidenza.')}>
+                      {item.evidenza ? 'Togli evidenza' : 'Metti in evidenza'}
+                    </button>
+                  ) : null}
+                  {tab.key === 'operatori' && !item.esempio ? (
+                    <button type="button" className="btn" disabled={!item.vetrina && vetrina >= MAX_VETRINA}
+                      title={!item.vetrina && vetrina >= MAX_VETRINA ? `Vetrina piena: togli prima un operatore (massimo ${MAX_VETRINA})` : undefined}
+                      onClick={() => update(item, { vetrina: !item.vetrina }, item.vetrina ? 'Tolto dalla vetrina.' : 'Aggiunto alla vetrina.')}>
+                      {item.vetrina ? 'Togli dalla vetrina' : 'Metti in vetrina'}
+                    </button>
+                  ) : null}
+                  <a className="btn" href={`/${tab.area}/${item.id}`} target="_blank" rel="noopener">Apri pagina</a>
+                  <button type="button" className="btn" onClick={() => onEdit(item)}>Modifica</button>
+                  <button type="button" className="btn admin-danger" onClick={() => remove(item)}>Elimina</button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="admin-empty">Nessun contenuto: aggiungi il primo con il pulsante qui sopra.</p>
+      )}
+    </>
+  );
+}
+
+function Editor({ supabase, tab, item, items, onCancel, onSaved }) {
+  const [form, setForm] = useState(() => toForm(tab, item || {}));
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (name, v) => setForm((f) => ({ ...f, [name]: v }));
+  // Foto caricate in questo modulo: se non finiscono nella scheda, i file vanno cancellati.
+  const uploaded = useRef([]);
+  const field = imagesField(tab);
+
+  // I file escono dal bucket solo dopo il salvataggio: finché non si salva, Annulla riporta la scheda com'era.
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const row = toRow(tab, form);
+    const id = item ? item.id : uniqueId(row[tab.titleField], items);
+    const query = item
+      ? supabase.from(tab.key).update(row).eq('id', id).select()
+      : supabase.from(tab.key).insert({ id, ...row }).select();
+    const { data, error: err } = await query;
+    if (err || !data?.length) {
+      setError(err?.message || 'Salvataggio non riuscito: controlla di avere i permessi.');
+      setBusy(false);
+      return;
+    }
+    const saved = item ? 'Modifiche salvate. Sono già online.' : `Scheda creata: /${tab.area}/${id}`;
+    const kept = field ? row[field.name] : [];
+    const dropped = field ? [...(item?.[field.name] || []), ...uploaded.current].filter((u) => !kept.includes(u)) : [];
+    if (await removeFiles(supabase, dropped)) await onSaved(saved);
+    else await onSaved(`${saved} Le foto rimosse però sono rimaste online: eliminale dallo Storage di Supabase.`, true);
+  }
+
+  async function cancel() {
+    setBusy(true);
+    await removeFiles(supabase, uploaded.current);
+    onCancel();
+  }
+
+  return (
+    <form className="admin-form" onSubmit={submit}>
+      <div className="admin-head">
+        <h1>{item ? item[tab.titleField] : `Nuova scheda: ${tab.singular}`}</h1>
+      </div>
+      {tab.fields.map((f) => (
+        <Field key={f.name} supabase={supabase} tab={tab} field={f} value={form[f.name]} onChange={(v) => set(f.name, v)} alt={form.alt} onAlt={(v) => set('alt', v)} onUploaded={(urls) => uploaded.current.push(...urls)} setError={setError} />
+      ))}
+      {error ? <p className="admin-error" role="alert">{error}</p> : null}
+      <div className="admin-form__actions">
+        <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Salvataggio…' : 'Salva'}</button>
+        <button type="button" className="btn" onClick={cancel} disabled={busy}>Annulla</button>
+      </div>
+    </form>
+  );
+}
+
+function Field({ supabase, tab, field, value: v, onChange, alt, onAlt, onUploaded, setError }) {
+  const id = useId();
+  const hintId = field.hint ? `${id}-h` : undefined;
+  const common = { id, name: field.name, required: field.required, 'aria-describedby': hintId };
+  const label = <label htmlFor={id}>{field.label}{field.required ? ' *' : ''}</label>;
+  const hint = field.hint ? <p className="admin-hint" id={hintId}>{field.hint}</p> : null;
+
+  if (field.type === 'images') return <Images supabase={supabase} tab={tab} field={field} id={id} value={v} onChange={onChange} alt={alt} onAlt={onAlt} onUploaded={onUploaded} setError={setError} />;
+
+  let control;
+  if (field.type === 'textarea') {
+    control = <textarea {...common} rows={field.rows} value={v} onChange={(e) => onChange(e.target.value)} />;
+  } else if (field.type === 'list') {
+    return (
+      <div className="field">
+        {label}
+        <textarea {...common} rows={4} value={v} onChange={(e) => onChange(e.target.value)} aria-describedby={`${id}-h`} />
+        <p className="admin-hint" id={`${id}-h`}>Una voce per riga.</p>
+      </div>
+    );
+  } else if (field.type === 'select') {
+    control = (
+      <select {...common} value={v} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Scegli…</option>
+        {field.options.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+    );
+  } else {
+    control = (
+      <>
+        <input {...common} type={field.type || 'text'} step={field.type === 'number' ? 'any' : undefined} list={field.suggestions ? `${id}-l` : undefined} value={v} onChange={(e) => onChange(e.target.value)} />
+        {field.suggestions ? <datalist id={`${id}-l`}>{field.suggestions.map((s) => <option key={s} value={s} />)}</datalist> : null}
+      </>
+    );
+  }
+  return <div className="field">{label}{control}{hint}</div>;
+}
+
+function Images({ supabase, tab, field, id, value: urls, onChange, alt, onAlt, onUploaded, setError }) {
+  const [busy, setBusy] = useState(false);
+
+  async function upload(e) {
+    const files = [...e.target.files];
+    e.target.value = '';
+    setError('');
+    const bad = files.find((f) => !IMAGE_TYPES.includes(f.type) || f.size > MAX_FOTO_MB * 1024 * 1024);
+    if (bad) { setError(`“${bad.name}”: servono JPG, PNG o WebP fino a ${MAX_FOTO_MB} MB.`); return; }
+    setBusy(true);
+    const added = [];
+    for (const file of files) {
+      const path = `${tab.key}/${crypto.randomUUID()}.${file.type.split('/')[1]}`;
+      const { error } = await supabase.storage.from('media').upload(path, file, { contentType: file.type });
+      if (error) { setError(`Caricamento di “${file.name}” non riuscito: ${error.message}`); break; }
+      added.push(supabase.storage.from('media').getPublicUrl(path).data.publicUrl);
+    }
+    onUploaded(added);
+    onChange([...urls, ...added]);
+    setBusy(false);
+  }
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{field.label}</label>
+      {urls.length ? (
+        <ul className="admin-images">
+          {urls.map((u, n) => (
+            <li key={u}>
+              <img src={u} alt="" width="160" height="120" />
+              <label htmlFor={`${id}-alt-${n}`}>Cosa mostra la foto</label>
+              <input id={`${id}-alt-${n}`} type="text" value={alt[u] || ''} onChange={(e) => onAlt({ ...alt, [u]: e.target.value })} />
+              <button type="button" className="link admin-linkbtn" onClick={() => onChange(urls.filter((x) => x !== u))}>Rimuovi</button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <input id={id} type="file" accept={IMAGE_TYPES.join(',')} multiple disabled={busy} onChange={upload} />
+      <p className="admin-hint" role="status">{busy ? 'Caricamento…' : `JPG, PNG o WebP fino a ${MAX_FOTO_MB} MB. La prima va in alto nella pagina dedicata, le altre sotto il testo.`}</p>
+    </div>
+  );
+}

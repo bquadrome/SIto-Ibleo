@@ -1,10 +1,23 @@
 [
   {
     "id": "notizia-esempio",
-    "esempio": true,
     "titolo": "Notizia di esempio sul progetto",
     "data": "2027-01-15",
     "estratto": "Due righe che riassumono la notizia.",
+    "testo": "Il testo completo della notizia.\n\nUn secondo paragrafo con i dettagli."
+  },
+  {
+    "id": "avvio-esempio",
+    "titolo": "Notizia di esempio sull’avvio delle attività",
+    "data": "2026-10-20",
+    "estratto": "Partner, primi appuntamenti e come seguire il progetto nei prossimi mesi.",
+    "testo": "Il testo completo della notizia.\n\nUn secondo paragrafo con i dettagli."
+  },
+  {
+    "id": "incontro-partner-esempio",
+    "titolo": "Notizia di esempio sul primo incontro tra i partner",
+    "data": "2026-09-30",
+    "estratto": "Cosa è stato deciso e quali sono i prossimi passi per il territorio.",
     "testo": "Il testo completo della notizia.\n\nUn secondo paragrafo con i dettagli."
   }
 ]

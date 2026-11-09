@@ -1,8 +1,9 @@
 [
   {
     "id": "hackathon-esempio",
-    "esempio": true,
+    "evidenza": true,
     "titolo": "Hackathon di esempio",
+    "tipo": "Hackathon",
     "data": "2027-04-18",
     "luogo": "Sede di esempio, Acate",
     "descrizione": "Cosa succede, per chi è pensato e come partecipare.",
@@ -11,11 +12,29 @@
   },
   {
     "id": "evento-esempio",
-    "esempio": true,
     "titolo": "Evento di esempio",
+    "tipo": "Incontro",
     "data": "2027-03-12",
     "luogo": "Sede di esempio",
     "descrizione": "Breve descrizione dell’evento.",
+    "immagini": []
+  },
+  {
+    "id": "laboratorio-esempio",
+    "titolo": "Laboratorio di esempio sul curriculum digitale",
+    "tipo": "Laboratorio",
+    "data": "2026-11-14",
+    "luogo": "Sede di esempio, Vittoria",
+    "descrizione": "Un pomeriggio pratico per preparare curriculum e profilo professionale.",
+    "immagini": []
+  },
+  {
+    "id": "incontro-imprese-esempio",
+    "titolo": "Incontro di esempio tra giovani e imprese",
+    "tipo": "Incontro",
+    "data": "2026-12-05",
+    "luogo": "Sede di esempio, Comiso",
+    "descrizione": "Operatori del territorio presentano attività e profili cercati.",
     "immagini": []
   }
 ]

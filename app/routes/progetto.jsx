@@ -1,10 +1,12 @@
 import PageHead from '../components/PageHead.jsx';
 import { pageTitle } from '../lib/collections.js';
+import { seoMeta } from '../lib/seo.js';
 
-export const meta = () => [
-  { title: pageTitle('Il progetto') },
-  { name: 'description', content: 'HUB 4.0 Ibleo: obiettivi, partner e territorio del progetto.' },
-];
+export const meta = ({ location }) => seoMeta({
+  title: pageTitle('Il progetto'),
+  description: 'HUB 4.0 Ibleo: obiettivi, partner e territorio del progetto.',
+  path: location.pathname,
+});
 
 const partner = [
   ['Associazione Giovanile NOEMA', 'Capofila: coordinamento, eventi, Hackathon e comunicazione'],

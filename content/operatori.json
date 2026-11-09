@@ -1,7 +1,7 @@
 [
   {
     "id": "azienda-agricola-esempio",
-    "esempio": true,
+    "vetrina": true,
     "nome": "Azienda agricola di esempio",
     "categoria": "Aziende agricole",
     "descrizione": "Qui l’operatore racconta cosa produce, come lavora e come accoglie chi viene a trovarlo.",
@@ -19,7 +19,7 @@
   },
   {
     "id": "laboratorio-artigiano-esempio",
-    "esempio": true,
+    "vetrina": true,
     "nome": "Laboratorio artigiano di esempio",
     "categoria": "Artigiani",
     "descrizione": "Una bottega del territorio: cosa realizza e come contattarla.",
@@ -30,7 +30,7 @@
   },
   {
     "id": "guida-esempio",
-    "esempio": true,
+    "vetrina": true,
     "nome": "Servizio guide di esempio",
     "categoria": "Operatori turistici",
     "descrizione": "Visite guidate e itinerari, con link per informazioni sul sito dell’operatore.",
@@ -39,5 +39,15 @@
     "pacchetti": ["Itinerario di esempio di mezza giornata"],
     "email": "guide@example.com",
     "link": "https://example.com/info"
+  },
+  {
+    "id": "associazione-culturale-esempio",
+    "vetrina": true,
+    "nome": "Associazione culturale di esempio",
+    "categoria": "Operatori culturali",
+    "descrizione": "Rassegne, laboratori e visite nei luoghi della cultura iblea.",
+    "foto": [],
+    "servizi": ["Laboratori", "Rassegne", "Visite tematiche"],
+    "email": "cultura@example.com"
   }
 ]

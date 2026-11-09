@@ -1,10 +1,10 @@
-import { Link } from 'react-router';
+import { Link } from './PageLink.jsx';
 
-// Wordmark provvisorio nel carattere stencil: quando arriva il logo SVG, sostituire il contenuto del Link.
-export default function Wordmark({ small = false }) {
+// Logo SVG del progetto (bianco, per l'header e il footer navy).
+export default function Wordmark() {
   return (
-    <Link className={small ? 'wordmark wordmark--small' : 'wordmark'} to="/" aria-label="HUB 4.0 Ibleo, pagina iniziale" data-logo="">
-      <span className="wordmark__a">HUB</span> <span className="wordmark__b">4.0</span> <span className="wordmark__a">IBLEO</span>
+    <Link className="wordmark" to="/" aria-label="HUB 4.0 Ibleo, pagina iniziale" data-logo="">
+      <img className="wordmark__logo" src="/Logo%20Hub%204.0.svg" alt="" width="500" height="271" />
     </Link>
   );
 }

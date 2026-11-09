@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link } from './PageLink.jsx';
 
 // Fila di card ad arco che scorre all'infinito, come nel riferimento.
 // La fila è ripetuta sei volte e trasla di metà: metà fila supera sempre la larghezza dello schermo,

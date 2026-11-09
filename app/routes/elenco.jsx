@@ -1,7 +1,11 @@
 import { useId, useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
+import { Link } from '../components/PageLink.jsx';
 import PageHead from '../components/PageHead.jsx';
-import { areas, areaFromPath, value, images, pageTitle } from '../lib/collections.js';
+import Select from '../components/Select.jsx';
+import { areas, areaFromPath, value, images, pageTitle, altOf } from '../lib/collections.js';
+import { seoMeta } from '../lib/seo.js';
+import { fetchCollection, isLive } from '../lib/content.js';
 import { loadCollection } from '../lib/content.server.js';
 import { useHydrated, usePreview } from '../lib/useHydrated.js';
 
@@ -10,9 +14,22 @@ export async function loader({ request }) {
   return { path, items: await loadCollection(areas[path].collection) };
 }
 
-export const meta = ({ loaderData }) => {
+// Dopo l'idratazione l'elenco si aggiorna da Supabase; se non risponde resta quello del build.
+export async function clientLoader({ request, serverLoader }) {
+  const path = areaFromPath(new URL(request.url).pathname);
+  const name = areas[path].collection;
+  if (!isLive(name)) return serverLoader();
+  try {
+    return { path, items: await fetchCollection(name) };
+  } catch {
+    return serverLoader();
+  }
+}
+clientLoader.hydrate = true;
+
+export const meta = ({ loaderData, location }) => {
   const cfg = areas[loaderData?.path];
-  return cfg ? [{ title: pageTitle(cfg.area) }, { name: 'description', content: cfg.description }] : [];
+  return cfg ? seoMeta({ title: pageTitle(cfg.area), description: cfg.description, path: location.pathname }) : [];
 };
 
 export default function Elenco({ loaderData }) {
@@ -49,11 +66,9 @@ export default function Elenco({ loaderData }) {
               {cfg.filter ? (
                 <form className="filters" onSubmit={(e) => e.preventDefault()}>
                   <div className="field">
-                    <label htmlFor={`${id}-f`}>{cfg.filter.label}</label>
-                    <select id={`${id}-f`} name={cfg.filter.field} value={f} onChange={(e) => setFilter(e.target.value)}>
-                      <option value="">{cfg.filter.all}</option>
-                      {cfg.filter.options.map((o) => <option key={o} value={o}>{o}</option>)}
-                    </select>
+                    <label id={`${id}-l`} htmlFor={`${id}-f`}>{cfg.filter.label}</label>
+                    <Select id={`${id}-f`} labelId={`${id}-l`} label={cfg.filter.label} value={f} onChange={setFilter}
+                      options={[{ value: '', label: cfg.filter.all }, ...cfg.filter.options.map((o) => ({ value: o, label: o }))]} />
                   </div>
                   <p className="result-count" role="status" aria-live="polite">{shown.length === 1 ? '1 risultato' : `${shown.length} risultati`}</p>
                 </form>
@@ -78,7 +93,7 @@ function Card({ path, cfg, item, preview }) {
   const meta = cfg.cardMeta.map(([label, field, kind]) => [label, value(item, field, kind)]).filter(([, v]) => v);
   return (
     <article className="card">
-      {img ? <figure className="card__media" data-slot={`${path}-${item.id}`}><img src={img} alt="" loading="lazy" width="800" height="600" /></figure> : null}
+      {img ? <figure className="card__media" data-slot={`${path}-${item.id}`}><img src={img} alt={altOf(item, img)} loading="lazy" width="800" height="600" /></figure> : null}
       {cfg.kicker && item[cfg.kicker] ? <p className="card__cat">{item[cfg.kicker]}</p> : null}
       <h2><Link to={`/${path}/${item.id}${preview ? '?anteprima' : ''}`}>{item[cfg.titleField] || 'Senza titolo'}</Link></h2>
       {item.estratto || item.descrizione ? <p>{item.estratto || item.descrizione}</p> : null}
