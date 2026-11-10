@@ -57,11 +57,13 @@ const checks = ['Opportunità formative e lavorative', 'Operatori ed esperienze 
 
 // Le aree nell'apertura: card ad arco con foto, come nel riferimento; Lavoro & Competenze evidenziata.
 const arches = [
-  ['/territorio', '/img/aree/territorio.webp', 'Territorio', 'Luoghi e itinerari'],
-  ['/marketplace', '/img/aree/marketplace.webp', 'Marketplace', 'Operatori ed esperienze'],
-  ['/lavoro', '/img/aree/lavoro.webp', 'Lavoro & Competenze', 'Formazione e Job Board', true],
-  ['/eventi', '/img/aree/eventi.webp', 'Eventi e Hackathon', 'Date e iscrizioni'],
-  ['/#faq', '/img/aree/info-point.webp', 'Info Point', 'Domande frequenti'],
+  ['/progetto', '/img/aree/16769.webp', 'Il progetto', 'Obiettivi e partner'],
+  ['/territorio', '/img/aree/86.webp', 'Territorio', 'Luoghi e itinerari'],
+  ['/territorio', '/img/aree/2149413156.webp', 'Patrimonio', 'Cultura e arte iblea'],
+  ['/marketplace', '/img/aree/2148986297.webp', 'Marketplace', 'Operatori ed esperienze'],
+  ['/lavoro', '/img/aree/7591.webp', 'Lavoro & Competenze', 'Formazione e Job Board', true],
+  ['/eventi', '/img/aree/20834.webp', 'Eventi e Hackathon', 'Date e iscrizioni'],
+  ['/#faq', '/img/aree/6918.webp', 'Info Point', 'Domande frequenti'],
 ];
 
 export default function Home({ loaderData }) {
