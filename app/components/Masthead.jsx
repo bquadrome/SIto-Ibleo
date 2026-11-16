@@ -16,7 +16,12 @@ export const sections = [
 ];
 
 // L'Info Point è una sezione della home: nel footer c'è, nell'header no. La Home invece c'è solo nell'header.
-const headerSections = [['/', 'Home'], ...sections.filter(([to]) => !to.includes('#'))];
+// Il progetto e Territorio per ora non compaiono nell'header (restano raggiungibili dalla home e dal footer).
+const HIDDEN_IN_HEADER = ['/progetto', '/territorio'];
+const headerSections = [
+  ['/', 'Home'],
+  ...sections.filter(([to]) => !to.includes('#') && !HIDDEN_IN_HEADER.includes(to)),
+];
 
 // Scorrendo in giù l'header si nasconde, scorrendo in su torna. Vicino alla cima resta sempre visibile.
 const HIDE_AFTER = 120;

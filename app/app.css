@@ -343,7 +343,7 @@ h2 + .lead { margin-top: var(--space-md); }
 .faq { max-width: 56rem; margin: var(--space-2xl) 0 0; border-top: var(--rule-hair) dashed var(--color-muted); border-left: var(--rule-hair) dashed var(--color-muted); }
 .faq details { background: var(--color-paper-hi); border-right: var(--rule-hair) dashed var(--color-muted); border-bottom: var(--rule-hair) dashed var(--color-muted); transition: background-color 700ms var(--ease-out); }
 .faq details:hover { background: var(--color-paper-2); transition-duration: 500ms; }
-.faq summary { display: flex; align-items: flex-start; gap: var(--space-md); padding: var(--space-lg); font-size: var(--text-title); font-weight: 500; line-height: 1.2; cursor: pointer; list-style: none; }
+.faq summary { display: flex; align-items: flex-start; gap: var(--space-md); padding: var(--space-lg); font-size: var(--text-lg); font-weight: 500; line-height: 1.25; cursor: pointer; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: "+"; flex: none; margin-left: auto; font-weight: 400; line-height: 1; color: var(--color-accent-text); transition: transform 500ms var(--ease-out); }
 .faq details[data-shown="true"] summary::after { transform: rotate(45deg); }
