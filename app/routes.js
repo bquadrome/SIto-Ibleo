@@ -12,6 +12,8 @@ export default [
   route('progetto', 'routes/progetto.jsx'),
   route('info-point', 'routes/info-point.jsx'),
   route('hackathon', 'routes/hackathon.jsx'),
+  route('privacy', 'routes/privacy.jsx'),
+  route('cookie', 'routes/cookie.jsx'),
   route('admin', 'routes/admin.jsx'),
   ...Object.keys(areas).flatMap((path) => {
     const [list, detail] = custom[path] || ['routes/elenco.jsx', 'routes/scheda.jsx'];

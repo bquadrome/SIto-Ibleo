@@ -2,17 +2,19 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, 
 import { MotionConfig } from 'framer-motion';
 import Masthead from './components/Masthead.jsx';
 import Footer from './components/Footer.jsx';
+import CookieBanner from './components/CookieBanner.jsx';
 import { useSmoothScroll } from './components/Motion.jsx';
 import 'lenis/dist/lenis.css';
+// Figtree servito dal sito stesso (niente richieste a Google Fonts): solo i pesi usati, caratteri latini.
+import '@fontsource/figtree/latin-400.css';
+import '@fontsource/figtree/latin-500.css';
+import '@fontsource/figtree/latin-700.css';
 import './app.css';
 
 export const links = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
   { rel: 'icon', href: '/favicon-48.png', sizes: '48x48', type: 'image/png' },
   { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-  { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-  { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap' },
 ];
 
 // Il pannello admin è uno strumento di lavoro: niente header, footer e scorrimento morbido del sito.
@@ -35,6 +37,7 @@ export function Layout({ children }) {
           {admin ? null : <Masthead />}
           {children}
           {admin ? null : <Footer />}
+          {admin ? null : <CookieBanner />}
         </MotionConfig>
         <ScrollRestoration />
         <Scripts />

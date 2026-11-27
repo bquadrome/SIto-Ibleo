@@ -1,6 +1,7 @@
 import { Link } from './PageLink.jsx';
 import Wordmark from './Wordmark.jsx';
 import { sections } from './Masthead.jsx';
+import { resetConsent } from '../lib/consent.js';
 
 const socials = [
   {
@@ -60,6 +61,11 @@ export default function Footer() {
         </div>
         <div className="footer__bottom">
           <p>© {new Date().getFullYear()} HUB 4.0 Ibleo</p>
+          <p className="footer__legal">
+            <Link to="/privacy">Privacy policy</Link>
+            <Link to="/cookie">Cookie policy</Link>
+            <button type="button" className="footer__prefs" onClick={resetConsent}>Preferenze cookie</button>
+          </p>
         </div>
       </div>
     </footer>

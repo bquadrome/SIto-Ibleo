@@ -1,5 +1,4 @@
 import { data } from 'react-router';
-import { Link } from '../components/PageLink.jsx';
 import PageHead from '../components/PageHead.jsx';
 import Photo from '../components/Photo.jsx';
 import { Gallery, MapPosition, Rows, bodyOf } from '../components/DetailParts.jsx';
@@ -57,12 +56,10 @@ export default function Operatore({ loaderData }) {
     : [item.indirizzo, item.comune].filter(Boolean).join(', ');
   const contatti = [['Indirizzo', 'indirizzo', indirizzo], ['Telefono', 'telefono', item.telefono], ['Email', 'email', item.email], ['Sito web', 'sito', item.sito]].filter(([, , v]) => v);
   const info = safeUrl(item.link) || (item.email ? `mailto:${item.email}` : null);
-  const kind = [item.categoria, item.comune].filter(Boolean).join(' · ');
-  const back = `/marketplace${preview ? '?anteprima' : ''}`;
 
   return (
     <main id="main">
-      <PageHead title={item.nome} lead={item.descrizione} meta={<><Link className="link" to={back}>Marketplace</Link>{kind ? ` · ${kind}` : ''}</>} />
+      <PageHead stacked title={item.nome} lead={item.descrizione} />
       <section className="page-body">
         <div className="container detail">
           <div className="detail__main">
@@ -103,7 +100,7 @@ export default function Operatore({ loaderData }) {
               {info ? <a className="btn btn--primary" href={info} rel="noopener">Richiedi informazioni</a> : null}
               <p className="detail__note">Nessuna vendita online: ci si accorda direttamente con l’operatore.</p>
             </div>
-            <MapPosition lat={item.lat} lon={item.lon} name={item.nome} />
+            <MapPosition lat={item.lat} lon={item.lon} name={item.nome} address={indirizzo} />
           </aside>
         </div>
       </section>

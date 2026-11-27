@@ -1,5 +1,6 @@
 import Photo from './Photo.jsx';
 import { safeUrl, altOf } from '../lib/collections.js';
+import { setConsent, useConsent } from '../lib/consent.js';
 
 // Pezzi comuni alle pagine dedicate: valori cliccabili, righe di dati, mappa, foto.
 
@@ -28,16 +29,27 @@ export function Rows({ rows }) {
   return <dl>{rows.map(([l, f, v]) => <div key={f}><dt>{l}</dt><dd><Value field={f} v={v} /></dd></div>)}</dl>;
 }
 
-// Posizione su mappa (OpenStreetMap) quando la scheda ha lat e lon.
-export function MapPosition({ lat, lon, name }) {
+// Posizione su Google Maps: dalle coordinate se ci sono, altrimenti da nome e indirizzo.
+// La mappa si carica solo con il consenso ai cookie (CookieBanner); senza, resta un riquadro con il link.
+export function MapPosition({ lat, lon, name, address }) {
+  const consent = useConsent();
   const la = Number(lat), lo = Number(lon);
-  if (lat == null || lon == null || !Number.isFinite(la) || !Number.isFinite(lo)) return null;
-  const d = 0.006;
-  const embed = `https://www.openstreetmap.org/export/embed.html?bbox=${lo - d},${la - d},${lo + d},${la + d}&layer=mapnik&marker=${la},${lo}`;
+  const hasCoords = lat != null && lon != null && Number.isFinite(la) && Number.isFinite(lo);
+  const query = hasCoords ? `${la},${lo}` : address ? `${name}, ${address}` : '';
+  if (!query) return null;
+  const q = encodeURIComponent(query);
+  const open = `https://www.google.com/maps/search/?api=1&query=${q}`;
   return (
     <div className="map">
-      <iframe className="map__frame" title={`Posizione di ${name} sulla mappa`} src={embed} loading="lazy" />
-      <a className="link" href={`https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=16/${la}/${lo}`} rel="noopener">Apri la mappa</a>
+      {consent === 'si' ? (
+        <iframe className="map__frame" title={`Posizione di ${name} su Google Maps`} src={`https://maps.google.com/maps?q=${q}&z=16&hl=it&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+      ) : (
+        <div className="map__frame map__placeholder">
+          <p>La mappa usa Google Maps, che imposta cookie di terze parti.</p>
+          <button type="button" className="btn" onClick={() => setConsent('si')}>Mostra la mappa</button>
+        </div>
+      )}
+      <a className="link" href={open} target="_blank" rel="noopener">Apri in Google Maps</a>
     </div>
   );
 }

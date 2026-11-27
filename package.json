@@ -9,6 +9,7 @@
     "preview": "vite preview --outDir build/client"
   },
   "dependencies": {
+    "@fontsource/figtree": "^5.3.0",
     "@supabase/supabase-js": "2.119.0",
     "framer-motion": "^14.7.0",
     "isbot": "^5",
