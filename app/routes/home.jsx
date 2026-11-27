@@ -1,19 +1,24 @@
+import { useState } from 'react';
 import { Link } from '../components/PageLink.jsx';
 import Icon from '../components/Icon.jsx';
 import ArchMarquee from '../components/ArchMarquee.jsx';
 import Faq from '../components/Faq.jsx';
+import { OperatorCard } from '../components/MarketCards.jsx';
+import SectionHead from '../components/SectionHead.jsx';
 import faq from '../../content/faq.json';
 import { Reveal, RevealGroup, RevealItem } from '../components/Motion.jsx';
-import { pageTitle, oggi, safeUrl, images, value, altOf } from '../lib/collections.js';
+import { pageTitle, oggi, safeUrl, value } from '../lib/collections.js';
 import { homeLd, seoMeta } from '../lib/seo.js';
-import { fetchCollection, hasBackend, LIVE } from '../lib/content.js';
+import { fetchCollection, hasBackend } from '../lib/content.js';
 import { loadCollection } from '../lib/content.server.js';
 import { homeEventi, homeNews, homeOperatori, homeOpportunita } from '../lib/home.js';
 import { useHydrated, usePreview } from '../lib/useHydrated.js';
 
+const HOME = ['opportunita', 'eventi', 'operatori', 'news'];
+
 // La data del build entra nei dati pre-renderizzati: il primo render del browser filtra come l'HTML statico.
 export async function loader() {
-  const [opportunita, eventi, operatori, news] = await Promise.all(LIVE.map(loadCollection));
+  const [opportunita, eventi, operatori, news] = await Promise.all(HOME.map(loadCollection));
   return { opportunita, eventi, operatori, news, oggi: oggi() };
 }
 
@@ -21,7 +26,7 @@ export async function loader() {
 export async function clientLoader({ serverLoader }) {
   if (!hasBackend) return serverLoader();
   try {
-    const [opportunita, eventi, operatori, news] = await Promise.all(LIVE.map(fetchCollection));
+    const [opportunita, eventi, operatori, news] = await Promise.all(HOME.map(fetchCollection));
     return { opportunita, eventi, operatori, news, oggi: oggi() };
   } catch {
     return serverLoader();
@@ -42,18 +47,37 @@ const areas = [
   ['Territorio', 'Luoghi, attrattori, itinerari, eventi e contenuti utili.', 'map-pin'],
   ['Lavoro & Competenze', 'Opportunità formative e lavorative, Job Board.', 'briefcase'],
   ['Marketplace', 'Operatori, attività, esperienze e pacchetti territoriali.', 'store'],
-  ['Eventi e Hackathon', 'Date, luoghi e iscrizioni.', 'calendar'],
+  ['Hackathon', 'Date, luoghi e iscrizioni.', 'calendar'],
   ['Info Point', 'Domande frequenti.', 'info'],
 ];
 
-// A chi si rivolge l'HUB: tre pubblici, ognuno con la sua area di ingresso.
-const audiences = [
-  ['graduation-cap', 'Giovani e NEET', 'Formazione, tirocini e offerte di lavoro per costruire il proprio percorso nel territorio.', '/lavoro', 'Vai alla Job Board'],
-  ['store', 'Operatori locali', 'Una vetrina per attività, esperienze e pacchetti, e un contatto diretto con giovani e visitatori.', '/marketplace', 'Scopri il Marketplace'],
-  ['compass', 'Visitatori', 'Luoghi, itinerari ed eventi per conoscere il territorio ibleo e le persone che lo animano.', '/territorio', 'Esplora il territorio'],
-];
+// Presentazione del progetto sotto l’apertura. Su telefono si accorcia e si apre con “Leggi di più”.
+const INTRO = 'HUB 4.0 Ibleo è un progetto che unisce turismo, cultura e innovazione digitale per creare nuove opportunità per i giovani e per il territorio della provincia di Ragusa, con particolare attenzione al comune di Acate e alle aree rurali e periferiche circostanti. L’idea è costruire un ecosistema integrato, digitale e fisico, che faccia da catalizzatore per lo sviluppo locale, mettendo i giovani al centro come protagonisti dell’innovazione e dello sviluppo del loro territorio. Il progetto dura 12 mesi ed è finanziato dalla Regione Siciliana e dalla Presidenza del Consiglio dei Ministri – Dipartimento per le Politiche Giovanili e il Servizio Civile Universale, a valere sul Fondo Politiche Giovanili 2024, linea d’intervento “Giovani Attivi: Combattere il Disagio e Promuovere la Sostenibilità”.';
 
-const checks = ['Opportunità formative e lavorative', 'Operatori ed esperienze del territorio', 'Nessuna vendita online, contatti diretti'];
+// Sezioni della home che si possono accendere e spegnere: true = visibile, false = nascosta.
+// Il codice delle sezioni resta qui sotto, per rimetterle basta tornare a true.
+const MOSTRA = {
+  scadenze: false, // Opportunità in scadenza
+  eventi: false, // Prossimi eventi
+  vetrina: true, // Operatori in vetrina
+  news: false, // News
+};
+
+// A chi si rivolge l'HUB: tre pubblici, senza link sotto.
+const audiences = [
+  ['graduation-cap', 'Giovani e NEET', [
+    'Per i giovani dai 14 ai 35 anni che vogliono costruire il proprio percorso nel territorio.',
+    'Formazione gratuita su competenze digitali e imprenditoriali, orientamento al lavoro, esperienze sul campo e offerte nel turismo.',
+  ]],
+  ['store', 'Operatori locali', [
+    'Una vetrina digitale per strutture ricettive, ristoratori, cantine, artigiani, guide e realtà agricole, con strumenti di promozione, prenotazione e vendita online di servizi.',
+    'Un contatto diretto con giovani e visitatori, in una rete di operatori che collaborano.',
+  ]],
+  ['compass', 'Visitatori', [
+    'Un portale informativo su luoghi, itinerari ed eventi, dalla costa all’entroterra.',
+    'Mappe interattive, pacchetti ed esperienze da prenotare online, un calendario di appuntamenti e un Info Point digitale.',
+  ]],
+];
 
 // Le aree nell'apertura: card ad arco con foto, come nel riferimento; Lavoro & Competenze evidenziata.
 const arches = [
@@ -62,7 +86,7 @@ const arches = [
   ['/territorio', '/img/aree/2149413156.webp', 'Patrimonio', 'Cultura e arte iblea'],
   ['/marketplace', '/img/aree/2148986297.webp', 'Marketplace', 'Operatori ed esperienze'],
   ['/lavoro', '/img/aree/7591.webp', 'Lavoro & Competenze', 'Formazione e Job Board', true],
-  ['/eventi', '/img/aree/20834.webp', 'Eventi e Hackathon', 'Date e iscrizioni'],
+  ['/hackathon', '/img/aree/20834.webp', 'Hackathon', 'Idee e start-up'],
   ['/#faq', '/img/aree/6918.webp', 'Info Point', 'Domande frequenti'],
 ];
 
@@ -74,21 +98,15 @@ export default function Home({ loaderData }) {
           <h1 id="hero-title">Il punto d’incontro dell’eccellenza</h1>
           <p className="lead">Lavoro, formazione, eventi e operatori del territorio ibleo, raccolti in un’unica piattaforma.</p>
           <Link className="btn btn--hero" to="/progetto">Scopri il progetto</Link>
-          <ul className="hero__checks">
-            {checks.map((c) => <li key={c}><Icon name="circle-check" size={16} />{c}</li>)}
-          </ul>
         </div>
         <ArchMarquee items={arches} />
       </section>
 
-      <section className="intro" aria-labelledby="intro-title">
-        <SectionHead className="container section-head" id="intro-title" title="HUB 4.0 Ibleo" leadClass="statement"
-          lead="Un sistema territoriale che mette in relazione giovani, opportunità formative e lavorative, operatori economici, patrimonio culturale e turistico e strumenti digitali." />
-      </section>
+      <Intro text={INTRO} />
 
       <section className="areas" aria-labelledby="areas-title">
         <div className="container">
-          <SectionHead id="areas-title" title="Cosa trovi nell’HUB"
+          <SectionHead id="areas-title" title="Cosa troverai nell’HUB"
             lead="Sei aree per orientarti nell’HUB: il progetto e i suoi partner, il territorio ibleo, le opportunità di lavoro e formazione, gli operatori, gli eventi e le risposte alle domande più frequenti." />
           <RevealGroup as="ul" className="index">
             {areas.map(([name, line, icon]) => (
@@ -103,22 +121,21 @@ export default function Home({ loaderData }) {
           <SectionHead id="audience-title" title="A chi si rivolge"
             lead="Un unico punto d’incontro per chi cerca opportunità, chi le offre e chi vuole scoprire il territorio." />
           <RevealGroup as="ul" className="audience__list" stagger={0.12}>
-            {audiences.map(([icon, name, line, to, cta]) => (
+            {audiences.map(([icon, name, lines]) => (
               <RevealItem as="li" key={name}>
                 <Icon name={icon} size={40} />
                 <h3>{name}</h3>
-                <p>{line}</p>
-                <Link className="link" to={to}>{cta}</Link>
+                {lines.map((line) => <p key={line.slice(0, 24)}>{line}</p>)}
               </RevealItem>
             ))}
           </RevealGroup>
         </div>
       </section>
 
-      <Scadenze items={loaderData.opportunita} oggiBuild={loaderData.oggi} />
-      <Eventi items={loaderData.eventi} oggiBuild={loaderData.oggi} />
-      <Vetrina items={loaderData.operatori} />
-      <News items={loaderData.news} />
+      {MOSTRA.scadenze ? <Scadenze items={loaderData.opportunita} oggiBuild={loaderData.oggi} /> : null}
+      {MOSTRA.eventi ? <Eventi items={loaderData.eventi} oggiBuild={loaderData.oggi} /> : null}
+      {MOSTRA.vetrina ? <Vetrina items={loaderData.operatori} /> : null}
+      {MOSTRA.news ? <News items={loaderData.news} /> : null}
 
       <section className="faq-home" id="faq" aria-labelledby="faq-title">
         <div className="container">
@@ -131,13 +148,22 @@ export default function Home({ loaderData }) {
   );
 }
 
-// Titolo e descrizione di sezione, centrati, che salgono uno dopo l'altro.
-function SectionHead({ id, title, lead, leadClass = 'lead', className = 'section-head' }) {
+// Presentazione del progetto. Su desktop il testo è intero; su telefono (app.css) si ferma alle prime righe
+// e il pulsante lo apre. Senza JavaScript il testo resta sempre intero.
+function Intro({ text }) {
+  const [open, setOpen] = useState(false);
   return (
-    <RevealGroup className={className}>
-      <RevealItem as="h2" id={id}>{title}</RevealItem>
-      {lead ? <RevealItem as="p" className={leadClass}>{lead}</RevealItem> : null}
-    </RevealGroup>
+    <section className="intro" aria-labelledby="intro-title">
+      <RevealGroup className="container section-head">
+        <RevealItem as="h2" id="intro-title">HUB 4.0 Ibleo</RevealItem>
+        <RevealItem className="intro__body">
+          <p id="intro-text" className={open ? 'statement is-open' : 'statement'}>{text}</p>
+          <button type="button" className="link intro__more" aria-expanded={open} aria-controls="intro-text" onClick={() => setOpen((o) => !o)}>
+            {open ? 'Leggi di meno' : 'Leggi di più'}
+          </button>
+        </RevealItem>
+      </RevealGroup>
+    </section>
   );
 }
 
@@ -257,7 +283,6 @@ function Eventi({ items, oggiBuild }) {
 // Operatori in vetrina: solo quelli scelti con "vetrina": true, massimo quattro.
 function Vetrina({ items }) {
   const preview = usePreview();
-  const q = preview ? '?anteprima' : '';
   const list = homeOperatori(items, preview);
 
   return (
@@ -267,28 +292,11 @@ function Vetrina({ items }) {
           lead="Aziende agricole, artigiani, guide e realtà culturali del territorio ibleo. Nessuna vendita online: si contatta direttamente chi ci lavora." />
         {list.length ? (
           <RevealGroup as="ul" className="showcase__list">
-            {list.map((o) => {
-              const img = images(o)[0];
-              return (
-                <RevealItem as="li" key={o.id}>
-                  <Link className="operator" to={`/marketplace/${o.id}${q}`}>
-                    <figure className="operator__media" data-slot={`marketplace-${o.id}`}>
-                      {img ? <img src={img} alt={altOf(o, img)} loading="lazy" width="800" height="600" /> : <Icon name="store" size={40} />}
-                    </figure>
-                    <div className="operator__body">
-                      {o.categoria ? <p className="operator__kind">{o.categoria}</p> : null}
-                      <h3>{o.nome}</h3>
-                      {o.descrizione ? <p className="operator__text">{o.descrizione}</p> : null}
-                      {o.servizi?.length ? (
-                        <ul className="operator__tags">
-                          {o.servizi.slice(0, 3).map((s) => <li key={s}>{s}</li>)}
-                        </ul>
-                      ) : null}
-                    </div>
-                  </Link>
-                </RevealItem>
-              );
-            })}
+            {list.map((o) => (
+              <RevealItem as="li" key={o.id}>
+                <OperatorCard item={o} preview={preview} />
+              </RevealItem>
+            ))}
           </RevealGroup>
         ) : (
           <Reveal as="p" className="section-empty">Le schede degli operatori sono in preparazione.</Reveal>

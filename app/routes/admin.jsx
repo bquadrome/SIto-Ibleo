@@ -4,6 +4,7 @@ import { areas, oggi, pageTitle, value } from '../lib/collections.js';
 import { homeEventi, homeNews, homeOperatori, homeOpportunita } from '../lib/home.js';
 import { getSupabase } from '../lib/supabase.js';
 import { useHydrated } from '../lib/useHydrated.js';
+import { CATEGORIE, COMUNI, MAX_PROMOSSE, TEMI, TIPI } from '../lib/marketplace.js';
 
 export const meta = () => [{ title: pageTitle('Admin') }, { name: 'robots', content: 'noindex' }];
 
@@ -58,21 +59,50 @@ const TABS = [
     rule: `In home vanno solo gli operatori scelti per la vetrina, massimo ${MAX_VETRINA}. Nel Marketplace ci sono tutti.`,
     inHome: (items) => homeOperatori(items),
     fields: [
+      { section: 'Scheda' },
       { name: 'nome', label: 'Nome', required: true },
-      { name: 'categoria', label: 'Categoria', type: 'select', options: areas.marketplace.filter.options, required: true },
-      { name: 'descrizione', label: 'Descrizione breve', type: 'textarea', rows: 3, hint: 'Compare nell’elenco e nella vetrina.' },
+      { name: 'categoria', label: 'Categoria', type: 'select', options: CATEGORIE, required: true, hint: 'È il filtro principale del Marketplace.' },
+      { name: 'descrizione', label: 'Descrizione breve', type: 'textarea', rows: 3, hint: 'Una o due frasi: compare nella card, nella vetrina e sotto il nome nella pagina dedicata.' },
       { name: 'testo', label: 'Testo completo', type: 'textarea', rows: 8, hint: 'Compare nella pagina dedicata. Separa i paragrafi con una riga vuota.' },
       { name: 'foto', label: 'Foto', type: 'images' },
-      { name: 'servizi', label: 'Servizi, prodotti ed esperienze', type: 'list' },
-      { name: 'pacchetti', label: 'Pacchetti e proposte', type: 'list' },
-      { name: 'indirizzo', label: 'Indirizzo', hint: 'Via, numero e comune. Serve a Google per riconoscere l’attività.' },
+      { name: 'servizi', label: 'Servizi e prodotti', type: 'list', hint: 'Una voce breve per riga, es. Olio extravergine, Visite in cantina. Le prime tre compaiono nella card. Le esperienze e i pacchetti si aggiungono nella sezione Esperienze e pacchetti.' },
+      { section: 'Dove si trova' },
+      { name: 'indirizzo', label: 'Indirizzo', hint: 'Via e numero civico. Serve a Google per riconoscere l’attività.' },
+      { name: 'comune', label: 'Comune', suggestions: COMUNI, hint: 'È un filtro del Marketplace: scrivilo sempre allo stesso modo.' },
+      { type: 'geocode' },
+      { name: 'lat', label: 'Latitudine', type: 'number', hint: 'Con la longitudine mostra la mappa nella scheda.' },
+      { name: 'lon', label: 'Longitudine', type: 'number' },
+      { section: 'Contatti' },
       { name: 'telefono', label: 'Telefono', type: 'tel' },
       { name: 'email', label: 'Email', type: 'email' },
       { name: 'sito', label: 'Sito web', type: 'url' },
-      { name: 'social', label: 'Social', type: 'url' },
-      { name: 'lat', label: 'Latitudine', type: 'number', hint: 'Con la longitudine mostra la mappa nella scheda.' },
-      { name: 'lon', label: 'Longitudine', type: 'number' },
-      { name: 'link', label: 'Link per richiedere informazioni', type: 'url' },
+      { name: 'social', label: 'Profili social', type: 'list', hint: 'Un indirizzo completo per riga, es. https://www.instagram.com/nomeattivita. Il nome del social si riconosce da solo.' },
+      { name: 'link', label: 'Link per richiedere informazioni', type: 'url', hint: 'Modulo o pagina contatti. Se manca, il pulsante scrive all’email.' },
+    ],
+  },
+  {
+    key: 'proposte', area: 'esperienze', label: 'Esperienze e pacchetti', singular: 'proposta', titleField: 'titolo',
+    rule: `Le promosse (massimo ${MAX_PROMOSSE}) vanno in evidenza in cima al Marketplace e per prime nell’elenco. Ogni proposta compare anche nella pagina del suo operatore.`,
+    inHome: () => [],
+    defaults: () => ({ tipo: 'Esperienza' }),
+    fields: [
+      { section: 'Proposta' },
+      { name: 'titolo', label: 'Titolo', required: true },
+      { name: 'tipo', label: 'Tipo', type: 'select', options: TIPI, required: true, hint: 'Esperienza: un’attività singola (visita, degustazione, laboratorio). Pacchetto: più servizi insieme o più giorni.' },
+      { name: 'operatore', label: 'Operatore che la propone', type: 'select', options: (data) => (data.operatori || []).map((o) => ({ value: o.id, label: o.nome })).sort((a, b) => a.label.localeCompare(b.label, 'it')), hint: 'Se l’operatore non c’è ancora, crealo prima nella sezione Operatori.' },
+      { name: 'tema', label: 'Tema', type: 'select', options: TEMI, hint: 'È un filtro della pagina Esperienze e pacchetti.' },
+      { name: 'descrizione', label: 'Descrizione breve', type: 'textarea', rows: 3, hint: 'Una o due frasi: compare nella card.' },
+      { name: 'testo', label: 'Testo completo', type: 'textarea', rows: 8, hint: 'Compare nella pagina dedicata. Separa i paragrafi con una riga vuota.' },
+      { name: 'include', label: 'Cosa include', type: 'list' },
+      { name: 'immagini', label: 'Immagini', type: 'images' },
+      { section: 'Dettagli' },
+      { name: 'durata', label: 'Durata', hint: 'Es. 2 ore, mezza giornata, 3 giorni e 2 notti.' },
+      { name: 'periodo', label: 'Periodo', hint: 'Es. da aprile a ottobre, tutto l’anno su prenotazione.' },
+      { name: 'prezzo', label: 'Prezzo indicativo', hint: 'Es. da 25 € a persona. Nessun pagamento passa dal sito.' },
+      { name: 'comune', label: 'Comune', suggestions: COMUNI, hint: 'Se è vuoto vale quello dell’operatore.' },
+      { section: 'Come prenotare' },
+      { name: 'contatto', label: 'Contatto', hint: 'Email o telefono. Se è vuoto valgono quelli dell’operatore.' },
+      { name: 'link', label: 'Link per prenotare o chiedere informazioni', type: 'url' },
     ],
   },
   {
@@ -91,6 +121,8 @@ const TABS = [
 ];
 
 const imagesField = (tab) => tab.fields.find((f) => f.type === 'images');
+// Titoli di sezione e strumenti (come la ricerca della posizione) stanno nel modulo ma non sono colonne della tabella.
+const dataFields = (tab) => tab.fields.filter((f) => f.name);
 
 // Cancella i file dal bucket e dice se ci è riuscita: lo Storage può rispondere senza errore e senza cancellare nulla.
 // Gli indirizzi fuori dal bucket vengono ignorati.
@@ -105,7 +137,7 @@ async function removeFiles(supabase, urls) {
 // Dalla scheda ai valori del modulo: tutto stringa, le liste una voce per riga.
 function toForm(tab, item = {}) {
   const base = { ...(item.id ? {} : tab.defaults?.()), ...item };
-  const form = Object.fromEntries(tab.fields.map((f) => {
+  const form = Object.fromEntries(dataFields(tab).map((f) => {
     const v = base[f.name];
     if (f.type === 'images') return [f.name, v || []];
     if (f.type === 'list') return [f.name, (v || []).join('\n')];
@@ -116,7 +148,7 @@ function toForm(tab, item = {}) {
 
 // Dal modulo alla tabella: i campi vuoti diventano null, così il sito li tratta come assenti.
 function toRow(tab, form) {
-  const row = Object.fromEntries(tab.fields.map((f) => {
+  const row = Object.fromEntries(dataFields(tab).map((f) => {
     const v = form[f.name];
     if (f.type === 'images') return [f.name, v];
     if (f.type === 'list') return [f.name, v.split('\n').map((s) => s.trim()).filter(Boolean)];
@@ -226,16 +258,16 @@ function Panel({ supabase, username }) {
   const [notice, setNotice] = useState(null);
   const tab = TABS.find((t) => t.key === tabKey);
 
+  // Una sezione che non si legge (ad esempio una tabella non ancora creata) non blocca le altre.
   const load = useCallback(async () => {
     const results = await Promise.all(TABS.map((t) => supabase.from(t.key).select('*')));
-    const failed = results.find((r) => r.error);
-    if (failed) { setNotice({ error: true, text: 'Non riesco a leggere i contenuti. Ricarica la pagina.' }); return; }
-    setData(Object.fromEntries(TABS.map((t, i) => [t.key, results[i].data])));
+    setData(Object.fromEntries(TABS.map((t, i) => [t.key, results[i].error ? null : results[i].data])));
   }, [supabase]);
 
   useEffect(() => { load(); }, [load]);
 
   const items = data?.[tabKey];
+  const unreadable = data && !items;
 
   function openTab(key) {
     setTabKey(key);
@@ -250,7 +282,7 @@ function Panel({ supabase, username }) {
         <nav className="admin-tabs" aria-label="Contenuti">
           {TABS.map((t) => (
             <button key={t.key} type="button" className="admin-tab" aria-current={t.key === tabKey ? 'page' : undefined} onClick={() => openTab(t.key)}>
-              {t.label}{data ? <span className="admin-tab__n">{data[t.key].length}</span> : null}
+              {t.label}{data ? <span className="admin-tab__n">{data[t.key] ? data[t.key].length : '!'}</span> : null}
             </button>
           ))}
         </nav>
@@ -263,13 +295,16 @@ function Panel({ supabase, username }) {
 
       <main id="main" className="admin-main">
         {notice ? <p className={notice.error ? 'admin-error' : 'admin-ok'} role="status">{notice.text}</p> : null}
-        {!items ? <p>Caricamento…</p> : editing ? (
+        {unreadable ? (
+          <p className="admin-error" role="alert">Non riesco a leggere {tab.label}. Ricarica la pagina; se resta così, controlla che lo script SQL in supabase/schema.sql sia stato eseguito su Supabase.</p>
+        ) : !items ? <p>Caricamento…</p> : editing ? (
           <Editor
             key={`${tabKey}-${editing.id || 'new'}`}
             supabase={supabase}
             tab={tab}
             item={editing.id ? editing : null}
             items={items}
+            data={data}
             onCancel={() => setEditing(null)}
             onSaved={async (text, error = false) => { await load(); setEditing(null); setNotice({ text, error }); }}
           />
@@ -278,6 +313,7 @@ function Panel({ supabase, username }) {
             supabase={supabase}
             tab={tab}
             items={items}
+            data={data}
             onNew={() => { setNotice(null); setEditing({}); }}
             onEdit={(item) => { setNotice(null); setEditing(item); }}
             reload={load}
@@ -289,7 +325,7 @@ function Panel({ supabase, username }) {
   );
 }
 
-function List({ supabase, tab, items, onNew, onEdit, reload, setNotice }) {
+function List({ supabase, tab, items, data, onNew, onEdit, reload, setNotice }) {
   const today = oggi();
   const sorted = useMemo(() => {
     const sort = areas[tab.area].sort;
@@ -299,6 +335,11 @@ function List({ supabase, tab, items, onNew, onEdit, reload, setNotice }) {
   }, [items, tab]);
   const inHome = new Set(tab.inHome(items, today).map((i) => i.id));
   const vetrina = items.filter((o) => o.vetrina && !o.esempio).length;
+  const promosse = items.filter((p) => p.promossa && !p.esempio).length;
+  const operatori = data.operatori || [];
+  const proposte = data.proposte || [];
+  const nomeOperatore = (id) => operatori.find((o) => o.id === id)?.nome;
+  const proposteDi = (id) => proposte.filter((p) => p.operatore === id).length;
 
   async function update(item, patch, text) {
     const { error } = await supabase.from(tab.key).update(patch).eq('id', item.id);
@@ -307,7 +348,9 @@ function List({ supabase, tab, items, onNew, onEdit, reload, setNotice }) {
   }
 
   async function remove(item) {
-    if (!window.confirm(`Eliminare definitivamente “${item[tab.titleField]}”? Non si può annullare.`)) return;
+    const linked = tab.key === 'operatori' ? proposteDi(item.id) : 0;
+    const extra = linked ? ` Le sue ${linked === 1 ? 'proposta resterà' : `${linked} proposte resteranno`} online senza operatore.` : '';
+    if (!window.confirm(`Eliminare definitivamente “${item[tab.titleField]}”? Non si può annullare.${extra}`)) return;
     const { error } = await supabase.from(tab.key).delete().eq('id', item.id);
     if (error) {
       setNotice({ error: true, text: error.message });
@@ -324,7 +367,7 @@ function List({ supabase, tab, items, onNew, onEdit, reload, setNotice }) {
       <div className="admin-head">
         <div>
           <h1>{tab.label}</h1>
-          <p className="admin-rule">{tab.rule}{tab.key === 'operatori' ? ` Scelti: ${vetrina} di ${MAX_VETRINA}.` : ''}</p>
+          <p className="admin-rule">{tab.rule}{tab.key === 'operatori' ? ` Scelti: ${vetrina} di ${MAX_VETRINA}.` : ''}{tab.key === 'proposte' ? ` Promosse: ${promosse} di ${MAX_PROMOSSE}.` : ''}</p>
         </div>
         <button type="button" className="btn btn--primary" onClick={onNew}>Aggiungi {tab.singular}</button>
       </div>
@@ -339,12 +382,20 @@ function List({ supabase, tab, items, onNew, onEdit, reload, setNotice }) {
                 <div className="admin-row__body">
                   <h2>{item[tab.titleField]}</h2>
                   <p className="admin-row__meta">
-                    {[date ? `${tab.dateLabel}: ${value(item, tab.dateField, 'date')}` : '', item[areas[tab.area].kicker], item.luogo].filter(Boolean).join(' · ')}
+                    {[
+                      date ? `${tab.dateLabel}: ${value(item, tab.dateField, 'date')}` : '',
+                      item[areas[tab.area].kicker],
+                      item.luogo,
+                      tab.key === 'proposte' ? (nomeOperatore(item.operatore) ? `di ${nomeOperatore(item.operatore)}` : 'Nessun operatore collegato') : '',
+                      item.comune,
+                      tab.key === 'operatori' && proposteDi(item.id) ? `${proposteDi(item.id) === 1 ? '1 proposta' : `${proposteDi(item.id)} proposte`}` : '',
+                    ].filter(Boolean).join(' · ')}
                   </p>
                   <p className="admin-tags">
                     {inHome.has(item.id) ? <span className="admin-tag admin-tag--home">In home</span> : null}
                     {item.evidenza ? <span className="admin-tag admin-tag--seal">In evidenza</span> : null}
                     {item.vetrina ? <span className="admin-tag admin-tag--seal">In vetrina</span> : null}
+                    {item.promossa ? <span className="admin-tag admin-tag--seal">In evidenza nel Marketplace</span> : null}
                     {past ? <span className="admin-tag">{tab.key === 'opportunita' ? 'Scaduta' : 'Passato'}</span> : null}
                     {item.esempio ? <span className="admin-tag">Esempio, visibile solo con ?anteprima</span> : null}
                   </p>
@@ -363,7 +414,14 @@ function List({ supabase, tab, items, onNew, onEdit, reload, setNotice }) {
                       {item.vetrina ? 'Togli dalla vetrina' : 'Metti in vetrina'}
                     </button>
                   ) : null}
-                  <a className="btn" href={`/${tab.area}/${item.id}`} target="_blank" rel="noopener">Apri pagina</a>
+                  {tab.key === 'proposte' && !item.esempio ? (
+                    <button type="button" className="btn" disabled={!item.promossa && promosse >= MAX_PROMOSSE}
+                      title={!item.promossa && promosse >= MAX_PROMOSSE ? `Evidenza piena: togli prima una proposta (massimo ${MAX_PROMOSSE})` : undefined}
+                      onClick={() => update(item, { promossa: !item.promossa }, item.promossa ? 'Tolta dall’evidenza.' : 'Messa in evidenza nel Marketplace.')}>
+                      {item.promossa ? 'Togli evidenza' : 'Metti in evidenza'}
+                    </button>
+                  ) : null}
+                  <a className="btn" href={`/${tab.area}/${item.id}${item.esempio ? '?anteprima' : ''}`} target="_blank" rel="noopener">Apri pagina</a>
                   <button type="button" className="btn" onClick={() => onEdit(item)}>Modifica</button>
                   <button type="button" className="btn admin-danger" onClick={() => remove(item)}>Elimina</button>
                 </div>
@@ -378,7 +436,7 @@ function List({ supabase, tab, items, onNew, onEdit, reload, setNotice }) {
   );
 }
 
-function Editor({ supabase, tab, item, items, onCancel, onSaved }) {
+function Editor({ supabase, tab, item, items, data, onCancel, onSaved }) {
   const [form, setForm] = useState(() => toForm(tab, item || {}));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -421,9 +479,11 @@ function Editor({ supabase, tab, item, items, onCancel, onSaved }) {
       <div className="admin-head">
         <h1>{item ? item[tab.titleField] : `Nuova scheda: ${tab.singular}`}</h1>
       </div>
-      {tab.fields.map((f) => (
-        <Field key={f.name} supabase={supabase} tab={tab} field={f} value={form[f.name]} onChange={(v) => set(f.name, v)} alt={form.alt} onAlt={(v) => set('alt', v)} onUploaded={(urls) => uploaded.current.push(...urls)} setError={setError} />
-      ))}
+      {tab.fields.map((f, n) => {
+        if (f.section) return <h2 key={`s-${n}`} className="admin-form__section">{f.section}</h2>;
+        if (f.type === 'geocode') return <Geocode key="geocode" form={form} set={set} />;
+        return <Field key={f.name} supabase={supabase} tab={tab} field={f} data={data} value={form[f.name]} onChange={(v) => set(f.name, v)} alt={form.alt} onAlt={(v) => set('alt', v)} onUploaded={(urls) => uploaded.current.push(...urls)} setError={setError} />;
+      })}
       {error ? <p className="admin-error" role="alert">{error}</p> : null}
       <div className="admin-form__actions">
         <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Salvataggio…' : 'Salva'}</button>
@@ -433,7 +493,41 @@ function Editor({ supabase, tab, item, items, onCancel, onSaved }) {
   );
 }
 
-function Field({ supabase, tab, field, value: v, onChange, alt, onAlt, onUploaded, setError }) {
+// Dall'indirizzo alla posizione sulla mappa con OpenStreetMap (Nominatim): il team non deve cercare le coordinate a mano.
+// Parte solo col pulsante, una richiesta alla volta, come chiedono le regole d'uso del servizio.
+function Geocode({ form, set }) {
+  const [state, setState] = useState({ busy: false, text: '', error: false });
+  const query = [form.indirizzo, form.comune].map((s) => String(s || '').trim()).filter(Boolean).join(', ');
+  const hasPos = form.lat !== '' && form.lon !== '';
+
+  async function find() {
+    setState({ busy: true, text: 'Ricerca…', error: false });
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=it&accept-language=it&q=${encodeURIComponent(`${query}, Sicilia`)}`;
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      const [hit] = res.ok ? await res.json() : [];
+      if (!hit) { setState({ busy: false, error: true, text: 'Indirizzo non trovato. Controlla via e comune, oppure inserisci le coordinate a mano: su Google Maps, tasto destro sul punto e clic sui numeri per copiarli (il primo è la latitudine).' }); return; }
+      set('lat', String(Number(hit.lat).toFixed(6)));
+      set('lon', String(Number(hit.lon).toFixed(6)));
+      setState({ busy: false, error: false, text: `Trovato: ${hit.display_name}. Controlla che il punto sia giusto con “Vedi sulla mappa”.` });
+    } catch {
+      setState({ busy: false, error: true, text: 'Ricerca non riuscita: riprova tra poco o inserisci le coordinate a mano.' });
+    }
+  }
+
+  return (
+    <div className="field admin-geo">
+      <p className="admin-geo__label">Posizione sulla mappa</p>
+      <div className="admin-geo__actions">
+        <button type="button" className="btn" onClick={find} disabled={!query || state.busy}>{hasPos ? 'Ricalcola dalla via' : 'Trova dalla via e dal comune'}</button>
+        {hasPos ? <a className="link" href={`https://www.openstreetmap.org/?mlat=${form.lat}&mlon=${form.lon}#map=17/${form.lat}/${form.lon}`} target="_blank" rel="noopener">Vedi sulla mappa</a> : null}
+      </div>
+      <p className={state.error ? 'admin-error' : 'admin-hint'} role="status">{state.text || (query ? 'Compila via e comune, poi premi il pulsante: latitudine e longitudine si riempiono da sole.' : 'Scrivi prima indirizzo e comune.')}</p>
+    </div>
+  );
+}
+
+function Field({ supabase, tab, field, data, value: v, onChange, alt, onAlt, onUploaded, setError }) {
   const id = useId();
   const hintId = field.hint ? `${id}-h` : undefined;
   const common = { id, name: field.name, required: field.required, 'aria-describedby': hintId };
@@ -450,14 +544,17 @@ function Field({ supabase, tab, field, value: v, onChange, alt, onAlt, onUploade
       <div className="field">
         {label}
         <textarea {...common} rows={4} value={v} onChange={(e) => onChange(e.target.value)} aria-describedby={`${id}-h`} />
-        <p className="admin-hint" id={`${id}-h`}>Una voce per riga.</p>
+        <p className="admin-hint" id={`${id}-h`}>{field.hint || 'Una voce per riga.'}</p>
       </div>
     );
   } else if (field.type === 'select') {
+    const options = (typeof field.options === 'function' ? field.options(data || {}) : field.options).map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
+    // Un valore salvato che non è più tra le opzioni resta visibile, invece di sparire al primo salvataggio.
+    if (v && !options.some((o) => o.value === v)) options.push({ value: v, label: `${v} (non più in elenco)` });
     control = (
       <select {...common} value={v} onChange={(e) => onChange(e.target.value)}>
-        <option value="">Scegli…</option>
-        {field.options.map((o) => <option key={o} value={o}>{o}</option>)}
+        <option value="">{field.required ? 'Scegli…' : 'Nessuno'}</option>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     );
   } else {

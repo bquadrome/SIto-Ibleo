@@ -1,6 +1,6 @@
 // Contenuti gestiti dal pannello admin: letti da Supabase sia al build sia nel browser.
 // Le altre collezioni (luoghi, faq) restano nei file JSON.
-export const LIVE = ['opportunita', 'eventi', 'operatori', 'news'];
+export const LIVE = ['opportunita', 'eventi', 'operatori', 'news', 'proposte'];
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;

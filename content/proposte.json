@@ -1,0 +1,45 @@
+[
+  {
+    "id": "visita-e-degustazione-esempio",
+    "esempio": true,
+    "promossa": true,
+    "tipo": "Esperienza",
+    "titolo": "Visita in azienda e degustazione",
+    "operatore": "azienda-agricola-esempio",
+    "tema": "Enogastronomia",
+    "durata": "2 ore",
+    "periodo": "Tutto l’anno, su prenotazione",
+    "prezzo": "Da 25 € a persona",
+    "descrizione": "Una passeggiata tra gli uliveti e una degustazione dei prodotti dell’azienda.",
+    "include": ["Visita guidata dell’azienda", "Degustazione di olio e prodotti dell’orto"],
+    "immagini": []
+  },
+  {
+    "id": "itinerario-mezza-giornata-esempio",
+    "esempio": true,
+    "promossa": true,
+    "tipo": "Pacchetto",
+    "titolo": "Itinerario di mezza giornata nel centro storico",
+    "operatore": "guida-esempio",
+    "tema": "Arte e cultura",
+    "durata": "Mezza giornata",
+    "periodo": "Da marzo a novembre",
+    "prezzo": "Da 40 € a persona",
+    "descrizione": "Un percorso a piedi tra chiese, palazzi e scalinate, con una sosta per i prodotti tipici.",
+    "include": ["Guida abilitata", "Ingressi ai siti in programma", "Pausa con prodotti tipici"],
+    "immagini": []
+  },
+  {
+    "id": "laboratorio-ceramica-esempio",
+    "esempio": true,
+    "tipo": "Esperienza",
+    "titolo": "Laboratorio in bottega",
+    "operatore": "laboratorio-artigiano-esempio",
+    "tema": "Artigianato",
+    "durata": "3 ore",
+    "prezzo": "Su richiesta",
+    "descrizione": "Un pomeriggio in bottega per imparare una lavorazione tradizionale e portare a casa il proprio pezzo.",
+    "include": ["Materiali e attrezzi", "Il pezzo realizzato"],
+    "immagini": []
+  }
+]

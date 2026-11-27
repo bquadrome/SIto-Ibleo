@@ -3,8 +3,8 @@ import { loadEnv } from 'vite';
 
 // Sito statico: ogni pagina e ogni scheda viene pre-renderizzata in HTML al build.
 // Le schede create dopo il build arrivano da Supabase nel browser, tramite 404.html, finché un nuovo build non le include.
-const areas = { territorio: 'luoghi', marketplace: 'operatori', lavoro: 'opportunita', eventi: 'eventi', news: 'news' };
-const live = ['opportunita', 'eventi', 'operatori', 'news'];
+const areas = { territorio: 'luoghi', marketplace: 'operatori', esperienze: 'proposte', lavoro: 'opportunita', eventi: 'eventi', news: 'news' };
+const live = ['opportunita', 'eventi', 'operatori', 'news', 'proposte'];
 const client = 'build/client';
 
 const env = () => loadEnv('production', process.cwd(), 'VITE_');

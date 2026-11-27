@@ -81,11 +81,13 @@ export function schedaLd(area, item, path, today) {
   if (area === 'marketplace') {
     if (!item.indirizzo) return null;
     const hasGeo = Number.isFinite(item.lat) && Number.isFinite(item.lon);
+    const sameAs = (Array.isArray(item.social) ? item.social : [item.social]).map(safeUrl).filter((u) => u && /^https?:/.test(u));
     return {
       '@type': 'LocalBusiness',
       name: item.nome,
       description: item.descrizione,
-      address: { '@type': 'PostalAddress', streetAddress: item.indirizzo, addressCountry: 'IT' },
+      address: { '@type': 'PostalAddress', streetAddress: item.indirizzo, addressLocality: item.comune, addressCountry: 'IT' },
+      sameAs: sameAs.length ? sameAs : undefined,
       telephone: item.telefono,
       email: item.email,
       url: safeUrl(item.sito) || url,

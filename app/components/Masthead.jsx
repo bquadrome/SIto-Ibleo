@@ -5,19 +5,24 @@ import Wordmark from './Wordmark.jsx';
 import Icon from './Icon.jsx';
 
 // Le sezioni nell'ordine del documento di specifica.
-export const sections = [
+const allSections = [
   ['/progetto', 'Il progetto'],
   ['/territorio', 'Territorio'],
   ['/lavoro', 'Lavoro & Competenze'],
   ['/marketplace', 'Marketplace'],
-  ['/eventi', 'Eventi e Hackathon'],
+  ['/hackathon', 'Hackathon'],
   ['/#faq', 'Info Point'],
   ['/news', 'News'],
 ];
 
+// Pagine nascoste per ora: fuori da header e footer. Esistono ancora e si aprono dal loro indirizzo.
+// Per rimetterle basta toglierle da questa lista.
+const HIDDEN = ['/lavoro', '/news'];
+export const sections = allSections.filter(([to]) => !HIDDEN.includes(to));
+
 // L'Info Point è una sezione della home: nel footer c'è, nell'header no. La Home invece c'è solo nell'header.
-// Il progetto e Territorio per ora non compaiono nell'header (restano raggiungibili dalla home e dal footer).
-const HIDDEN_IN_HEADER = ['/progetto', '/territorio'];
+// Territorio per ora non compare nell'header (resta raggiungibile dalla home e dal footer).
+const HIDDEN_IN_HEADER = ['/territorio'];
 const headerSections = [
   ['/', 'Home'],
   ...sections.filter(([to]) => !to.includes('#') && !HIDDEN_IN_HEADER.includes(to)),

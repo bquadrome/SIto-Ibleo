@@ -1,6 +1,7 @@
 import { data } from 'react-router';
 import PageHead from '../components/PageHead.jsx';
 import Photo from '../components/Photo.jsx';
+import { Gallery, MapPosition, Rows, paragraphsOf } from '../components/DetailParts.jsx';
 import { areas, areaFromPath, value, safeUrl, images, pageTitle, oggi, altOf } from '../lib/collections.js';
 import { schedaLd, seoMeta } from '../lib/seo.js';
 import { fetchCollection, isLive } from '../lib/content.js';
@@ -49,32 +50,6 @@ export const meta = ({ loaderData, location }) => {
   });
 };
 
-const linkish = new Set(['sito', 'social']);
-function Value({ field, v }) {
-  if (field === 'email' || (field === 'contatto' && v.includes('@') && !v.includes(' '))) return <a className="link" href={`mailto:${v}`}>{v}</a>;
-  if (field === 'telefono' || (field === 'contatto' && /^\+?[\d\s./-]{6,}$/.test(v))) return <a className="link" href={`tel:${v.replace(/[^\d+]/g, '')}`}>{v}</a>;
-  const u = linkish.has(field) && safeUrl(v);
-  return u ? <a className="link" href={u} rel="noopener">{v.replace(/^https?:\/\//, '')}</a> : v;
-}
-
-// Posizione su mappa (OpenStreetMap) quando la scheda ha lat e lon.
-function MapPosition({ lat, lon, name }) {
-  const la = Number(lat), lo = Number(lon);
-  if (!Number.isFinite(la) || !Number.isFinite(lo)) return null;
-  const d = 0.006;
-  const embed = `https://www.openstreetmap.org/export/embed.html?bbox=${lo - d},${la - d},${lo + d},${la + d}&layer=mapnik&marker=${la},${lo}`;
-  return (
-    <div className="map">
-      <iframe className="map__frame" title={`Posizione di ${name} sulla mappa`} src={embed} loading="lazy" />
-      <a className="link" href={`https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=16/${la}/${lo}`} rel="noopener">Apri la mappa</a>
-    </div>
-  );
-}
-
-function Rows({ rows }) {
-  return <dl>{rows.map(([l, f, v]) => <div key={f}><dt>{l}</dt><dd><Value field={f} v={v} /></dd></div>)}</dl>;
-}
-
 export default function Scheda({ loaderData }) {
   const { path, item } = loaderData;
   if (!item) return <main id="main" />;
@@ -87,7 +62,7 @@ export default function Scheda({ loaderData }) {
   const actionUrl = cfg.action && safeUrl(item[cfg.action.field]);
   const hasCta = ctaRows.length || ctaText || actionUrl;
   const [cover, ...photos] = images(item);
-  const paragraphs = (item.testo || item.descrizione || '').split(/\n{2,}/).filter(Boolean);
+  const paragraphs = paragraphsOf(item);
   const map = cfg.map ? <MapPosition lat={item.lat} lon={item.lon} name={name} /> : null;
 
   return (
@@ -100,11 +75,7 @@ export default function Scheda({ loaderData }) {
             <div className="prose">
               {paragraphs.map((p, n) => <p key={n}>{p}</p>)}
             </div>
-            {photos.length ? (
-              <div className="gallery">
-                {photos.map((src, n) => <Photo key={src} className="" slot={`foto-${n + 2}`} src={src} alt={altOf(item, src)} loading="lazy" width="800" height="600" />)}
-              </div>
-            ) : null}
+            <Gallery item={item} photos={photos} />
           </div>
           {rows.length || hasCta || map ? (
             <aside className="detail__aside" aria-label="Informazioni">

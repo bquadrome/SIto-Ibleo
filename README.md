@@ -56,13 +56,14 @@ react-router.config.js  pre-rendering di pagine e schede
 | `/` | statica |
 | `/progetto` | statica: obiettivi, partner, territorio |
 | `/territorio`, `/territorio/:id` | `content/luoghi.json` |
-| `/marketplace`, `/marketplace/:id` | `content/operatori.json` |
+| `/marketplace`, `/marketplace/:id` | `operatori` + `proposte` (in evidenza e collegate all’operatore) |
+| `/esperienze`, `/esperienze/:id` | `proposte`: esperienze e pacchetti, con il loro operatore |
 | `/lavoro`, `/lavoro/:id` | `content/opportunita.json` |
 | `/eventi`, `/eventi/:id` | `content/eventi.json` |
 | `/news`, `/news/:id` | `content/news.json` |
 | `/#faq` (sezione della home), `/info-point` (senza link, `noindex`) | `content/faq.json` |
 
-Filtri solo dove il documento li chiede: tipo di opportunità in Lavoro & Competenze, categoria operatori nel Marketplace. Vivono nell’indirizzo (`/lavoro?tipo=Formazione`), quindi si possono condividere.
+Filtri: tipo di opportunità in Lavoro & Competenze; categoria, comune e ricerca nel Marketplace; tipo, tema, comune e ricerca in Esperienze e pacchetti. Vivono nell’indirizzo (`/lavoro?tipo=Formazione`, `/marketplace?categoria=Artigiani&comune=Modica`), quindi si possono condividere. Categorie, temi e comuni suggeriti stanno in `app/lib/collections.js` e `app/lib/marketplace.js`.
 
 ## Contenuti di esempio
 
@@ -72,7 +73,8 @@ Le voci con `esempio` attivo non compaiono negli elenchi. Aggiungi `?anteprima` 
 
 | Collezione | Campi principali | Ruolo che la gestisce |
 | --- | --- | --- |
-| operatori | nome, categoria, descrizione, foto, servizi (servizi/prodotti/esperienze), pacchetti, telefono, email, sito, social, lat + lon (posizione su mappa), link | Growth South |
+| operatori | nome, categoria, comune, descrizione, testo, foto, servizi (servizi e prodotti), indirizzo, lat + lon (dal pulsante “Trova dalla via” nel pannello), telefono, email, sito, social (più profili), link | Growth South |
+| proposte | tipo (Esperienza / Pacchetto), titolo, operatore, tema, comune, durata, periodo, prezzo indicativo, descrizione, testo, cosa include, immagini, contatto, link, promossa (massimo 6 in evidenza nel Marketplace) | Growth South |
 | opportunita | titolo, tipo (Lavoro / Formazione), proponente, descrizione, scadenza, contatto, link | Metaeuropa |
 | eventi | titolo, data, luogo, descrizione, immagini, link (modulo o pagina di iscrizione) | NOEMA |
 | luoghi | nome, categoria (Luoghi, Attrattori, Itinerari, Eventi, Contenuti utili), descrizione, testo, foto | Comune di Acate / Consulta |

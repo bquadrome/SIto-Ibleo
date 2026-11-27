@@ -146,3 +146,82 @@ alter table public.operatori add column alt jsonb not null default '{}';
 alter table public.opportunita add column immagini text[] not null default '{}', add column alt jsonb not null default '{}';
 alter table public.news add column immagini text[] not null default '{}', add column alt jsonb not null default '{}';
 alter table public.eventi add column iscrizione text, add column contatto text;
+
+-- ============================================================================
+-- Marketplace (novembre 2026): da eseguire una volta nel SQL Editor di Supabase.
+-- Operatori: comune e più profili social. Esperienze e pacchetti diventano schede proprie (tabella proposte),
+-- collegate all'operatore, con pagina dedicata e "promossa" per metterle in evidenza nel Marketplace.
+-- ============================================================================
+
+alter table public.operatori add column comune text;
+alter table public.operatori alter column social type text[]
+  using case when social is null or btrim(social) = '' then '{}'::text[] else array[btrim(social)] end;
+alter table public.operatori alter column social set default '{}';
+alter table public.operatori alter column social set not null;
+
+create table public.proposte (
+  id text primary key,
+  esempio boolean not null default false,
+  promossa boolean not null default false,
+  tipo text not null check (tipo in ('Esperienza', 'Pacchetto')),
+  titolo text not null,
+  -- Se l'operatore viene eliminato la proposta resta, scollegata; se cambia id la segue.
+  operatore text references public.operatori (id) on update cascade on delete set null,
+  tema text,
+  comune text,
+  durata text,
+  periodo text,
+  prezzo text,
+  descrizione text,
+  testo text,
+  include text[] not null default '{}',
+  immagini text[] not null default '{}',
+  alt jsonb not null default '{}',
+  contatto text,
+  link text,
+  created_at timestamptz not null default now()
+);
+create index proposte_operatore on public.proposte (operatore);
+
+alter table public.proposte enable row level security;
+grant select on public.proposte to anon, authenticated;
+grant insert, update, delete on public.proposte to authenticated;
+create policy "lettura pubblica" on public.proposte for select to anon, authenticated using (true);
+create policy "admin inserisce" on public.proposte for insert to authenticated with check ((select private.is_admin()));
+create policy "admin modifica" on public.proposte for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create policy "admin elimina" on public.proposte for delete to authenticated using ((select private.is_admin()));
+
+-- Massimo sei proposte reali promosse; quelle di esempio non contano.
+create function public.proposte_promosse_max() returns trigger
+  language plpgsql security invoker set search_path = ''
+  as $$
+begin
+  if new.promossa and not new.esempio
+    and (select count(*) from public.proposte where promossa and not esempio and id <> new.id) >= 6 then
+    raise exception 'Massimo 6 esperienze o pacchetti in evidenza';
+  end if;
+  return new;
+end $$;
+revoke all on function public.proposte_promosse_max() from public;
+create trigger proposte_promosse_max before insert or update of promossa, esempio on public.proposte
+  for each row execute function public.proposte_promosse_max();
+
+-- Proposte di esempio (visibili solo con ?anteprima), al posto dei vecchi pacchetti scritti come testo.
+insert into public.proposte (id, esempio, promossa, tipo, titolo, operatore, tema, durata, periodo, prezzo, descrizione, include) values
+  ('visita-e-degustazione-esempio', true, true, 'Esperienza', 'Visita in azienda e degustazione',
+   (select id from public.operatori where id = 'azienda-agricola-esempio'), 'Enogastronomia', '2 ore', 'Tutto l’anno, su prenotazione', 'Da 25 € a persona',
+   'Una passeggiata tra gli uliveti e una degustazione dei prodotti dell’azienda.',
+   array['Visita guidata dell’azienda', 'Degustazione di olio e prodotti dell’orto']),
+  ('itinerario-mezza-giornata-esempio', true, true, 'Pacchetto', 'Itinerario di mezza giornata nel centro storico',
+   (select id from public.operatori where id = 'guida-esempio'), 'Arte e cultura', 'Mezza giornata', 'Da marzo a novembre', 'Da 40 € a persona',
+   'Un percorso a piedi tra chiese, palazzi e scalinate, con una sosta per i prodotti tipici.',
+   array['Guida abilitata', 'Ingressi ai siti in programma', 'Pausa con prodotti tipici']),
+  ('laboratorio-ceramica-esempio', true, false, 'Esperienza', 'Laboratorio in bottega',
+   (select id from public.operatori where id = 'laboratorio-artigiano-esempio'), 'Artigianato', '3 ore', null, 'Su richiesta',
+   'Un pomeriggio in bottega per imparare una lavorazione tradizionale e portare a casa il proprio pezzo.',
+   array['Materiali e attrezzi', 'Il pezzo realizzato'])
+on conflict (id) do nothing;
+
+-- I pacchetti come elenco di testo sull'operatore non servono più: ora sono schede in proposte.
+-- Passo separato e non reversibile: il sito non legge più la colonna, si elimina quando si è sicuri.
+-- alter table public.operatori drop column pacchetti;
