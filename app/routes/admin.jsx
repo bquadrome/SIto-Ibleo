@@ -520,7 +520,7 @@ function Geocode({ form, set }) {
       <p className="admin-geo__label">Posizione sulla mappa</p>
       <div className="admin-geo__actions">
         <button type="button" className="btn" onClick={find} disabled={!query || state.busy}>{hasPos ? 'Ricalcola dalla via' : 'Trova dalla via e dal comune'}</button>
-        {hasPos ? <a className="link" href={`https://www.openstreetmap.org/?mlat=${form.lat}&mlon=${form.lon}#map=17/${form.lat}/${form.lon}`} target="_blank" rel="noopener">Vedi sulla mappa</a> : null}
+        {hasPos ? <a className="link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${form.lat},${form.lon}`)}`} target="_blank" rel="noopener">Vedi sulla mappa</a> : null}
       </div>
       <p className={state.error ? 'admin-error' : 'admin-hint'} role="status">{state.text || (query ? 'Compila via e comune, poi premi il pulsante: latitudine e longitudine si riempiono da sole.' : 'Scrivi prima indirizzo e comune.')}</p>
     </div>
