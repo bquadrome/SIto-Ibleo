@@ -497,7 +497,9 @@ function Editor({ supabase, tab, item, items, data, onCancel, onSaved }) {
 // Parte solo col pulsante, una richiesta alla volta, come chiedono le regole d'uso del servizio.
 function Geocode({ form, set }) {
   const [state, setState] = useState({ busy: false, text: '', error: false });
-  const query = [form.indirizzo, form.comune].map((s) => String(s || '').trim()).filter(Boolean).join(', ');
+  const [mapsLink, setMapsLink] = useState('');
+  const linkId = useId();
+  const query =[form.indirizzo, form.comune].map((s) => String(s || '').trim()).filter(Boolean).join(', ');
   const hasPos = form.lat !== '' && form.lon !== '';
 
   async function find() {
@@ -515,6 +517,20 @@ function Geocode({ form, set }) {
     }
   }
 
+  function fromLink() {
+    const link = mapsLink.trim();
+    if (/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl)\//i.test(link)) {
+      setState({ busy: false, error: true, text: 'Questo è un link breve (maps.app.goo.gl) e non contiene la posizione. Aprilo nel browser, aspetta che si carichi la mappa e copia l’indirizzo completo dalla barra in alto (inizia con https://www.google.com/maps/…).' });
+      return;
+    }
+    const pos = coordsFromMapsLink(link);
+    if (!pos) { setState({ busy: false, error: true, text: 'Nel link non ho trovato la posizione. Copia l’indirizzo completo dalla barra del browser con la scheda del locale aperta su Google Maps.' }); return; }
+    set('lat', pos.lat.toFixed(6));
+    set('lon', pos.lon.toFixed(6));
+    setMapsLink('');
+    setState({ busy: false, error: false, text: 'Posizione presa dal link. Controlla che il punto sia giusto con “Vedi sulla mappa”.' });
+  }
+
   return (
     <div className="field admin-geo">
       <p className="admin-geo__label">Posizione sulla mappa</p>
@@ -522,9 +538,35 @@ function Geocode({ form, set }) {
         <button type="button" className="btn" onClick={find} disabled={!query || state.busy}>{hasPos ? 'Ricalcola dalla via' : 'Trova dalla via e dal comune'}</button>
         {hasPos ? <a className="link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${form.lat},${form.lon}`)}`} target="_blank" rel="noopener">Vedi sulla mappa</a> : null}
       </div>
-      <p className={state.error ? 'admin-error' : 'admin-hint'} role="status">{state.text || (query ? 'Compila via e comune, poi premi il pulsante: latitudine e longitudine si riempiono da sole.' : 'Scrivi prima indirizzo e comune.')}</p>
+      <label htmlFor={linkId} className="admin-geo__label">Oppure incolla il link di Google Maps</label>
+      <div className="admin-geo__actions">
+        <input id={linkId} type="url" inputMode="url" placeholder="https://www.google.com/maps/place/…" value={mapsLink} onChange={(e) => setMapsLink(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (mapsLink.trim()) fromLink(); } }} style={{ flex: '1 1 18rem', minWidth: 0 }} />
+        <button type="button" className="btn" onClick={fromLink} disabled={!mapsLink.trim()}>Usa il link</button>
+      </div>
+      <p className={state.error ? 'admin-error' : 'admin-hint'} role="status">{state.text || (query ? 'Compila via e comune, poi premi il pulsante: latitudine e longitudine si riempiono da sole. Se non hai la via, apri il locale su Google Maps e incolla qui l’indirizzo della pagina.' : 'Scrivi indirizzo e comune, oppure apri il locale su Google Maps e incolla qui l’indirizzo della pagina.')}</p>
     </div>
   );
+}
+
+// Latitudine e longitudine da un link di Google Maps (o da "37.12, 14.73" incollato a mano).
+// Ordine: punto esatto del locale (!3d…!4d…), poi parametri q/query/ll/center/destination, poi il centro della mappa (@lat,lon).
+function coordsFromMapsLink(text) {
+  let s = String(text || '').trim();
+  try { s = decodeURIComponent(s); } catch { /* link già decodificato o con % sparsi */ }
+  const num = '(-?\\d{1,3}(?:\\.\\d+)?)';
+  const patterns = [
+    new RegExp(`!3d${num}!4d${num}`),
+    new RegExp(`[?&](?:q|query|ll|center|destination|daddr|sll)=(?:loc:)?${num}\\s*,\\s*${num}`),
+    new RegExp(`@${num},${num}`),
+    new RegExp(`^${num}\\s*,\\s*${num}$`),
+  ];
+  for (const re of patterns) {
+    const m = s.match(re);
+    if (!m) continue;
+    const lat = Number(m[1]), lon = Number(m[2]);
+    if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+  }
+  return null;
 }
 
 function Field({ supabase, tab, field, data, value: v, onChange, alt, onAlt, onUploaded, setError }) {
