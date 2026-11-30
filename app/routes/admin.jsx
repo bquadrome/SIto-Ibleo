@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router';
 import { areas, oggi, pageTitle, value } from '../lib/collections.js';
 import { homeEventi, homeNews, homeOperatori, homeOpportunita } from '../lib/home.js';
+import { comprimiFoto, LATO_MAX } from '../lib/foto.js';
 import { getSupabase } from '../lib/supabase.js';
 import { useHydrated } from '../lib/useHydrated.js';
 import { CATEGORIE, COMUNI, MAX_PROMOSSE, TEMI, TIPI } from '../lib/marketplace.js';
@@ -9,7 +10,11 @@ import { CATEGORIE, COMUNI, MAX_PROMOSSE, TEMI, TIPI } from '../lib/marketplace.
 export const meta = () => [{ title: pageTitle('Admin') }, { name: 'robots', content: 'noindex' }];
 
 const MAX_VETRINA = 4;
-const MAX_FOTO_MB = 5;
+const MB = 1024 * 1024;
+const MAX_FOTO_MB = 5; // limite del bucket media, sul file già ridotto
+const MAX_ORIGINALE_MB = 25; // foto scelta dal telefono o dal computer, prima della riduzione
+// I nomi dei file sono UUID e non vengono mai sovrascritti: browser e CDN possono tenerli in cache un anno.
+const CACHE_FOTO = '31536000';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 // Supabase Auth accede solo con l'email: il nome utente diventa un'email tecnica, mai mostrata e mai usata per scrivere.
@@ -617,13 +622,15 @@ function Images({ supabase, tab, field, id, value: urls, onChange, alt, onAlt, o
     const files = [...e.target.files];
     e.target.value = '';
     setError('');
-    const bad = files.find((f) => !IMAGE_TYPES.includes(f.type) || f.size > MAX_FOTO_MB * 1024 * 1024);
-    if (bad) { setError(`“${bad.name}”: servono JPG, PNG o WebP fino a ${MAX_FOTO_MB} MB.`); return; }
+    const bad = files.find((f) => !IMAGE_TYPES.includes(f.type) || f.size > MAX_ORIGINALE_MB * MB);
+    if (bad) { setError(`“${bad.name}”: servono JPG, PNG o WebP fino a ${MAX_ORIGINALE_MB} MB.`); return; }
     setBusy(true);
     const added = [];
     for (const file of files) {
-      const path = `${tab.key}/${crypto.randomUUID()}.${file.type.split('/')[1]}`;
-      const { error } = await supabase.storage.from('media').upload(path, file, { contentType: file.type });
+      const foto = await comprimiFoto(file);
+      if (foto.size > MAX_FOTO_MB * MB) { setError(`“${file.name}”: anche ridotta supera ${MAX_FOTO_MB} MB, prova con una foto più leggera.`); break; }
+      const path = `${tab.key}/${crypto.randomUUID()}.${foto.type.split('/')[1]}`;
+      const { error } = await supabase.storage.from('media').upload(path, foto, { contentType: foto.type, cacheControl: CACHE_FOTO });
       if (error) { setError(`Caricamento di “${file.name}” non riuscito: ${error.message}`); break; }
       added.push(supabase.storage.from('media').getPublicUrl(path).data.publicUrl);
     }
@@ -648,7 +655,7 @@ function Images({ supabase, tab, field, id, value: urls, onChange, alt, onAlt, o
         </ul>
       ) : null}
       <input id={id} type="file" accept={IMAGE_TYPES.join(',')} multiple disabled={busy} onChange={upload} />
-      <p className="admin-hint" role="status">{busy ? 'Caricamento…' : `JPG, PNG o WebP fino a ${MAX_FOTO_MB} MB. La prima va in alto nella pagina dedicata, le altre sotto il testo.`}</p>
+      <p className="admin-hint" role="status">{busy ? 'Riduzione e caricamento…' : `JPG, PNG o WebP fino a ${MAX_ORIGINALE_MB} MB: vengono ridotte a ${LATO_MAX} px prima del caricamento. La prima va in alto nella pagina dedicata, le altre sotto il testo.`}</p>
     </div>
   );
 }
