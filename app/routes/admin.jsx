@@ -160,6 +160,18 @@ async function removeFiles(supabase, urls) {
   return !error && data?.length === paths.length;
 }
 
+// La stessa foto può servire a più schede (es. un operatore e la sua esperienza): dal bucket si cancellano
+// solo le foto che nessun'altra scheda usa. Se una sezione non si è caricata, nel dubbio la foto resta.
+function notShared(data, urls, tabKey, id) {
+  const inUse = (url) => TABS.some((t) => {
+    const f = imagesField(t);
+    if (!f) return false;
+    if (!data?.[t.key]) return true;
+    return data[t.key].some((i) => !(t.key === tabKey && i.id === id) && (i[f.name] || []).includes(url));
+  });
+  return urls.filter((u) => !inUse(u));
+}
+
 // Dalla scheda ai valori del modulo: tutto stringa, le liste una voce per riga.
 function toForm(tab, item = {}) {
   const base = { ...(item.id ? {} : tab.defaults?.()), ...item };
@@ -385,7 +397,7 @@ function List({ supabase, tab, items, data, onNew, onEdit, reload, setNotice }) 
       setNotice({ error: true, text: error.message });
     } else {
       const field = imagesField(tab);
-      const removed = !field || await removeFiles(supabase, item[field.name] || []);
+      const removed = !field || await removeFiles(supabase, notShared(data, item[field.name] || [], tab.key, item.id));
       setNotice(removed ? { text: 'Scheda eliminata.' } : { error: true, text: 'Scheda eliminata, ma le foto sono rimaste online: eliminale dallo Storage di Supabase.' });
     }
     await reload();
@@ -492,7 +504,7 @@ function Editor({ supabase, tab, item, items, data, onCancel, onSaved }) {
     }
     const saved = item ? 'Modifiche salvate. Sono già online.' : `Scheda creata: /${tab.area}/${id}`;
     const kept = field ? row[field.name] : [];
-    const dropped = field ? [...(item?.[field.name] || []), ...uploaded.current].filter((u) => !kept.includes(u)) : [];
+    const dropped = field ? notShared(data, [...(item?.[field.name] || []), ...uploaded.current].filter((u) => !kept.includes(u)), tab.key, id) : [];
     if (await removeFiles(supabase, dropped)) await onSaved(saved);
     else await onSaved(`${saved} Le foto rimosse però sono rimaste online: eliminale dallo Storage di Supabase.`, true);
   }
