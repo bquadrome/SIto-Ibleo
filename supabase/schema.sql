@@ -225,3 +225,67 @@ on conflict (id) do nothing;
 -- I pacchetti come elenco di testo sull'operatore non servono più: ora sono schede in proposte.
 -- Passo separato e non reversibile: il sito non legge più la colonna, si elimina quando si è sicuri.
 -- alter table public.operatori drop column pacchetti;
+
+-- ============================================================================
+-- Rebuild automatico (novembre 2026): da eseguire una volta nel SQL Editor di Supabase.
+-- Il sito è statico: una scheda nuova è HTML vero (e quindi su Google) solo dopo un nuovo build su Vercel.
+-- Ogni modifica ai contenuti segna il sito "da ricostruire"; un job controlla ogni minuto e, dopo 2 minuti
+-- senza altre modifiche, chiama il Deploy Hook di Vercel: tanti salvataggi di seguito diventano un solo build.
+-- Ogni notte un build in più, così le opportunità scadute escono dalla sitemap.
+--
+-- Prima di eseguire: Vercel → Settings → Git → Deploy Hooks → crea un hook sul branch main e copia l'URL.
+-- Poi, in una query a parte (l'URL resta nel Vault, non in questo file):
+--   select vault.create_secret('https://api.vercel.com/v1/integrations/deploy/...', 'vercel_deploy_hook');
+-- ============================================================================
+
+create extension if not exists pg_net with schema extensions;
+create extension if not exists pg_cron with schema pg_catalog;
+
+-- Una sola riga: c'è qualcosa da pubblicare? E quando è cambiato l'ultima volta?
+create table private.rebuild (
+  id boolean primary key default true check (id),
+  pending boolean not null default false,
+  changed_at timestamptz
+);
+insert into private.rebuild default values;
+
+-- Gira con i permessi del proprietario: l'admin modifica i contenuti ma non ha accesso a private.rebuild.
+create function private.segna_rebuild() returns trigger
+  language plpgsql security definer set search_path = ''
+  as $$
+begin
+  update private.rebuild set pending = true, changed_at = now();
+  return null;
+end $$;
+revoke all on function private.segna_rebuild() from public;
+
+-- Per istruzione, non per riga: un salvataggio che tocca più righe segna una volta sola.
+do $$
+declare t text;
+begin
+  foreach t in array array['opportunita', 'eventi', 'operatori', 'news', 'proposte'] loop
+    execute format('create trigger %I after insert or update or delete on public.%I for each statement execute function private.segna_rebuild()', t || '_rebuild', t);
+  end loop;
+end $$;
+
+create function private.avvia_rebuild() returns void
+  language plpgsql security definer set search_path = ''
+  as $$
+declare hook text;
+begin
+  if not exists (select 1 from private.rebuild where pending and changed_at < now() - interval '2 minutes') then
+    return;
+  end if;
+  select decrypted_secret into hook from vault.decrypted_secrets where name = 'vercel_deploy_hook';
+  if hook is null then
+    raise warning 'Secret vercel_deploy_hook mancante: il build resta in attesa';
+    return;
+  end if;
+  update private.rebuild set pending = false;
+  perform net.http_post(url := hook);
+end $$;
+revoke all on function private.avvia_rebuild() from public;
+
+select cron.schedule('rebuild-sito', '* * * * *', $$ select private.avvia_rebuild() $$);
+-- 02:00 UTC, cioè 03:00 o 04:00 in Italia.
+select cron.schedule('rebuild-notturno', '0 2 * * *', $$ update private.rebuild set pending = true, changed_at = '-infinity' $$);

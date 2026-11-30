@@ -109,4 +109,4 @@ export const images = (item) => (item.foto || item.immagini || []).map(safeUrl).
 // Descrizione di una foto, scritta nel pannello admin.
 export const altOf = (item, src) => item.alt?.[src] || '';
 
-export const pageTitle = (t) => (t ? `${t}, HUB 4.0 Ibleo` : 'HUB 4.0 Ibleo, il punto d’incontro dell’eccellenza');
+export const pageTitle = (t) => (t ? `${t}, HUB 4.0 Ibleo` : 'HUB 4.0 Ibleo: giovani, turismo e cultura a Ragusa e Acate');

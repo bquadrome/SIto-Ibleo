@@ -36,7 +36,7 @@ clientLoader.hydrate = true;
 
 export const meta = ({ location }) => seoMeta({
   title: pageTitle(),
-  description: 'HUB 4.0 Ibleo mette in relazione giovani, opportunità formative e lavorative, operatori economici e patrimonio del territorio ibleo.',
+  description: 'Turismo, cultura e innovazione digitale per i giovani della provincia di Ragusa, da Acate alle aree rurali: lavoro, formazione, eventi e operatori locali.',
   path: location.pathname,
   jsonLd: homeLd(),
 });

@@ -23,7 +23,7 @@ const schede = async () => (await Promise.all(Object.entries(areas).map(async ([
 async function writeSitemap(site) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
   const pagine = (await schede()).filter(({ item }) => !item.esempio && !(item.scadenza && item.scadenza < today)).map((s) => s.path);
-  const urls = ['/', '/progetto', ...Object.keys(areas).map((a) => `/${a}`), ...pagine];
+  const urls = ['/', '/progetto', '/hackathon', ...Object.keys(areas).map((a) => `/${a}`), ...pagine];
   const body = urls.map((u) => `  <url><loc>${site}${encodeURI(u === '/' ? '/' : u)}</loc></url>`).join('\n');
   writeFileSync(`${client}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`);
 }
