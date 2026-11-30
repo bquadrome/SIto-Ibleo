@@ -282,7 +282,8 @@ begin
     return;
   end if;
   update private.rebuild set pending = false;
-  perform net.http_post(url := hook);
+  -- Vercel può metterci più dei 5 secondi predefiniti di pg_net a rispondere.
+  perform net.http_post(url := hook, timeout_milliseconds := 30000);
 end $$;
 revoke all on function private.avvia_rebuild() from public;
 
