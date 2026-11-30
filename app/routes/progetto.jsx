@@ -15,11 +15,11 @@ const OBIETTIVI_INTRO = 'Il progetto vuole costruire un modello di turismo più 
 
 const OBIETTIVI = [
   ['Contrastare le difficoltà giovanili', 'HUB 4.0 Ibleo offre percorsi di orientamento, formazione e inserimento lavorativo, in particolare per i giovani NEET dai 14 ai 35 anni.'],
-  ['Promuovere l’inclusione sociale', 'Accesso gratuito alla formazione per tutti i giovani, anche con background svantaggiati, con un sostegno speciale all’imprenditorialità femminile nel turismo e nella cultura.'],
+  ['Promuovere l’inclusione sociale', 'Accesso gratuito alla formazione per tutti i giovani, anche con background svantaggiati, con un sostegno speciale all’imprenditorialità giovanile nel turismo e nella cultura.'],
   ['Sviluppare competenze utili', 'Competenze digitali (marketing, e-commerce, comunicazione online), imprenditoriali (business planning, creazione di start-up) e trasversali (lavoro in team, problem solving).'],
 ];
 
-const OBIETTIVI_CHIUSURA = 'Il progetto mira a ridurre il digital divide degli operatori locali e a valorizzare il patrimonio culturale e naturale attraverso un turismo esperienziale e sostenibile, legato a enogastronomia e artigianato. Il cuore dell’iniziativa è una rete di operatori, una vera “micro-filiera” turistica, capace di superare la frammentazione del territorio. L’ambizione è costruire un modello di sviluppo sostenibile e replicabile, a partire da Acate e per tutta l’area iblea.';
+const OBIETTIVI_CHIUSURA = 'Il progetto mira a ridurre il digital divide degli operatori locali e a valorizzare il patrimonio culturale e naturale attraverso un turismo esperienziale e sostenibile, legato a enogastronomia e artigianato. Il cuore dell’iniziativa è una rete di operatori, una vera “micro-filiera” turistica, capace di superare la frammentazione dell’offerta del territorio. L’ambizione è costruire un modello di sviluppo innovativo e replicabile, a partire da Acate e per tutta l’area iblea.';
 
 export default function Progetto() {
   return (
