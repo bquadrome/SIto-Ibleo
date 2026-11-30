@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { Link } from '../components/PageLink.jsx';
 import PageHead from '../components/PageHead.jsx';
 import { ItineraryCard } from '../components/MarketCards.jsx';
 import { areas, pageTitle } from '../lib/collections.js';
@@ -32,7 +31,7 @@ export default function Itinerari({ loaderData }) {
 
   return (
     <main id="main">
-      <PageHead title={cfg.title} lead={cfg.lead} meta={<Link className="link" to={`/esperienze${preview ? '?anteprima' : ''}`}>Torna a Esperienze</Link>} />
+      <PageHead title={cfg.title} lead={cfg.lead} />
       <section className="page-body">
         <div className="container">
           {list.length ? (

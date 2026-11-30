@@ -1,5 +1,4 @@
 import { data } from 'react-router';
-import { Link } from '../components/PageLink.jsx';
 import PageHead from '../components/PageHead.jsx';
 import Photo from '../components/Photo.jsx';
 import { Gallery, Rows, bodyOf } from '../components/DetailParts.jsx';
@@ -54,11 +53,10 @@ export default function Proposta({ loaderData }) {
     ? [['Contatto', 'contatto', item.contatto]]
     : [['Telefono', 'telefono', operatore?.telefono], ['Email', 'email', operatore?.email]].filter(([, , v]) => v);
   const info = safeUrl(item.link) || safeUrl(operatore?.link) || (operatore?.email ? `mailto:${operatore.email}` : null);
-  const back = `/esperienze${preview ? '?anteprima' : ''}`;
 
   return (
     <main id="main">
-      <PageHead title={item.titolo} lead={item.descrizione} meta={<><Link className="link" to={back}>Esperienze e pacchetti</Link>{item.tipo ? ` · ${item.tipo}` : ''}{operatore ? ` · di ${operatore.nome}` : ''}</>} />
+      <PageHead title={item.titolo} lead={item.descrizione} />
       <section className="page-body">
         <div className="container detail">
           <div className="detail__main">
