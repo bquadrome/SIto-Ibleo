@@ -52,7 +52,8 @@ const areas = [
 ];
 
 // Presentazione del progetto sotto l’apertura. Su telefono si accorcia e si apre con “Leggi di più”.
-const INTRO = 'HUB 4.0 Ibleo è un progetto che unisce turismo, cultura e innovazione digitale per creare nuove opportunità per i giovani e per il territorio della provincia di Ragusa, con particolare attenzione al comune di Acate e alle aree rurali e periferiche circostanti. L’idea è costruire un ecosistema integrato, digitale e fisico, che faccia da catalizzatore per lo sviluppo locale, mettendo i giovani al centro come protagonisti dell’innovazione e dello sviluppo del loro territorio. Il progetto dura 12 mesi ed è finanziato dalla Regione Siciliana e dalla Presidenza del Consiglio dei Ministri – Dipartimento per le Politiche Giovanili e il Servizio Civile Universale, a valere sul Fondo Politiche Giovanili 2024, linea d’intervento “Giovani Attivi: Combattere il Disagio e Promuovere la Sostenibilità”.';
+// Due paragrafi separati da una riga vuota: .statement usa white-space: pre-line.
+const INTRO = 'Turismo, cultura e innovazione digitale si incontrano per creare opportunità concrete per i giovani della provincia di Ragusa, a partire da Acate e dalle aree rurali circostanti. Un ecosistema fisico e online dove il futuro del territorio si costruisce insieme.\n\nFinanziato dalla Regione Siciliana e dalla Presidenza del Consiglio dei Ministri – Fondo Politiche Giovanili 2024.';
 
 // Sezioni della home che si possono accendere e spegnere: true = visibile, false = nascosta.
 // Il codice delle sezioni resta qui sotto, per rimetterle basta tornare a true.
