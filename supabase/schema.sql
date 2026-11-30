@@ -290,3 +290,48 @@ revoke all on function private.avvia_rebuild() from public;
 select cron.schedule('rebuild-sito', '* * * * *', $$ select private.avvia_rebuild() $$);
 -- 02:00 UTC, cioè 03:00 o 04:00 in Italia.
 select cron.schedule('rebuild-notturno', '0 2 * * *', $$ update private.rebuild set pending = true, changed_at = '-infinity' $$);
+
+-- ============================================================================
+-- Itinerari (novembre 2026): percorsi nel territorio, gestiti dal pannello admin.
+-- Nella pagina Esperienze vanno i 4 più recenti; l'elenco completo è in /itinerari.
+-- ============================================================================
+
+create table public.itinerari (
+  id text primary key,
+  esempio boolean not null default false,
+  titolo text not null,
+  durata text,
+  comune text,
+  descrizione text,
+  testo text,
+  tappe text[] not null default '{}',
+  immagini text[] not null default '{}',
+  alt jsonb not null default '{}',
+  link text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.itinerari enable row level security;
+grant select on public.itinerari to anon, authenticated;
+grant insert, update, delete on public.itinerari to authenticated;
+create policy "lettura pubblica" on public.itinerari for select to anon, authenticated using (true);
+create policy "admin inserisce" on public.itinerari for insert to authenticated with check ((select private.is_admin()));
+create policy "admin modifica" on public.itinerari for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create policy "admin elimina" on public.itinerari for delete to authenticated using ((select private.is_admin()));
+
+-- Anche gli itinerari fanno ripartire il build del sito.
+create trigger itinerari_rebuild after insert or update or delete on public.itinerari
+  for each statement execute function private.segna_rebuild();
+
+-- Crediti delle foto (es. foto da Wikimedia Commons con licenza CC BY-SA): compaiono sotto le foto nella pagina dedicata.
+alter table public.itinerari add column crediti text;
+
+-- Itinerari come percorsi veri: mezzo, distanza, periodo consigliato e le tappe in ordine.
+-- percorso = [{ "nome": "...", "luogo": "come lo cerchi su Google Maps", "sosta": "30 minuti", "testo": "..." }, ...]
+-- Sostituisce la vecchia colonna tappe (solo nomi).
+alter table public.itinerari
+  add column mezzo text,
+  add column distanza text,
+  add column periodo text,
+  add column percorso jsonb not null default '[]';
+alter table public.itinerari drop column tappe;

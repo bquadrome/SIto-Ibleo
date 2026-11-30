@@ -1,17 +1,19 @@
 // Modello dei contenuti, campo per campo come nel documento di specifica.
 // Un'area del sito per collezione, un file JSON per collezione in /content; gli stessi campi diventeranno i tipi del CMS.
 export const areas = {
-  territorio: {
-    collection: 'luoghi',
-    area: 'Territorio',
-    title: 'Territorio',
-    lead: 'Luoghi, attrattori, itinerari, eventi e contenuti utili.',
-    description: 'Luoghi, attrattori, itinerari, eventi e contenuti utili del territorio ibleo.',
-    titleField: 'nome',
-    kicker: 'categoria',
-    cardMeta: [],
-    detail: [],
-    empty: ['Le schede del territorio sono in preparazione.', 'Qui troverai luoghi, attrattori, itinerari, eventi e contenuti utili.'],
+  // Itinerari: elenco in /itinerari (fuori dall'header), i 4 più recenti nella pagina Esperienze.
+  itinerari: {
+    collection: 'itinerari',
+    area: 'Itinerari',
+    title: 'Itinerari',
+    lead: 'Percorsi per scoprire Acate e l’area iblea tappa dopo tappa, tra borghi, natura, cantine e luoghi della cultura.',
+    description: 'Itinerari nel territorio ibleo, da Acate all’area di Ragusa: il percorso tappa per tappa, con mappa, durata e distanza.',
+    titleField: 'titolo',
+    kicker: 'durata',
+    // Dal più recente.
+    sort: (a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')),
+    // Card e pagina dedicata hanno componenti propri (ItineraryCard, routes/itinerario.jsx).
+    empty: ['I primi itinerari sono in arrivo.', 'Qui troverai percorsi con durata, punto di partenza e tappe.'],
   },
   lavoro: {
     collection: 'opportunita',
@@ -45,10 +47,13 @@ export const areas = {
   },
   esperienze: {
     collection: 'proposte',
-    area: 'Esperienze e pacchetti',
-    title: 'Esperienze e pacchetti',
-    lead: 'Visite, degustazioni, laboratori e proposte di più giorni curate dagli operatori del territorio. Si prenota direttamente con chi le organizza.',
-    description: 'Esperienze e pacchetti territoriali proposti dagli operatori del territorio ibleo: durata, periodo, cosa include e contatti.',
+    area: 'Esperienze',
+    title: 'Esperienze',
+    lead: 'Itinerari, esperienze e pacchetti per vivere Acate e l’area iblea, con chi la conosce meglio.',
+    description: 'Itinerari, esperienze e pacchetti nel territorio ibleo: visite, degustazioni, laboratori e percorsi proposti dagli operatori locali.',
+    // La pagina ha tre sezioni: itinerari, esperienze e pacchetti, territorio. Questi sono i testi della seconda.
+    sectionTitle: 'Esperienze e pacchetti',
+    sectionLead: 'Visite, degustazioni, laboratori e proposte di più giorni curate dagli operatori del territorio. Si prenota direttamente con chi le organizza.',
     filter: { field: 'tipo', label: 'Tipo', all: 'Tutte', options: ['Esperienza', 'Pacchetto'] },
     titleField: 'titolo',
     kicker: 'tipo',
@@ -85,7 +90,7 @@ export const areas = {
   },
 };
 
-// Le richieste di dati del pre-rendering arrivano come /territorio.data: il suffisso va tolto.
+// Le richieste di dati del pre-rendering arrivano come /lavoro.data: il suffisso va tolto.
 export const areaFromPath = (pathname) => pathname.replace(/\.data$/, '').split('/').filter(Boolean)[0];
 
 const fmt = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });

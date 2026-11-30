@@ -5,11 +5,14 @@ import { areas } from './lib/collections.js';
 const custom = {
   marketplace: ['routes/marketplace.jsx', 'routes/operatore.jsx'],
   esperienze: ['routes/esperienze.jsx', 'routes/proposta.jsx'],
+  // Itinerari: elenco con le card della pagina Esperienze, pagina con il percorso tappa per tappa.
+  itinerari: ['routes/itinerari.jsx', 'routes/itinerario.jsx'],
 };
 
 export default [
   index('routes/home.jsx'),
   route('progetto', 'routes/progetto.jsx'),
+  route('community', 'routes/community.jsx'),
   route('info-point', 'routes/info-point.jsx'),
   route('hackathon', 'routes/hackathon.jsx'),
   route('privacy', 'routes/privacy.jsx'),

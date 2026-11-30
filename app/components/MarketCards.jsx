@@ -26,6 +26,30 @@ export function OperatorCard({ item, preview, heading: H = 'h3', tags = 3 }) {
   );
 }
 
+// Card di un itinerario: foto, durata e partenza, titolo, descrizione breve e le prime tappe.
+// Stessa forma della card operatore. Usata nella pagina Esperienze e in Itinerari.
+export function ItineraryCard({ item, preview, heading: H = 'h3', tags = 3 }) {
+  const img = images(item)[0];
+  const kind = [item.durata, item.mezzo, item.comune].filter(Boolean).join(' · ');
+  return (
+    <Link className="operator" to={`/itinerari/${item.id}${preview ? '?anteprima' : ''}`}>
+      <figure className="operator__media" data-slot={`itinerari-${item.id}`}>
+        {img ? <img src={img} alt={altOf(item, img)} loading="lazy" width="800" height="600" /> : <Icon name="map-pin" size={40} />}
+      </figure>
+      <div className="operator__body">
+        {kind ? <p className="operator__kind">{kind}</p> : null}
+        <H>{item.titolo}</H>
+        {item.descrizione ? <p className="operator__text">{item.descrizione}</p> : null}
+        {tags && item.percorso?.length ? (
+          <ul className="operator__tags">
+            {item.percorso.slice(0, tags).map((s) => <li key={s.nome}>{s.nome}</li>)}
+          </ul>
+        ) : null}
+      </div>
+    </Link>
+  );
+}
+
 // Card di un'esperienza o di un pacchetto: tipo, titolo, chi lo propone, durata, comune e prezzo indicativo.
 export function OfferCard({ item, operatore, preview, heading: H = 'h3' }) {
   const img = images(item)[0];

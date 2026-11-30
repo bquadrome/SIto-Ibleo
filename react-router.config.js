@@ -3,8 +3,8 @@ import { loadEnv } from 'vite';
 
 // Sito statico: ogni pagina e ogni scheda viene pre-renderizzata in HTML al build.
 // Le schede create dopo il build arrivano da Supabase nel browser, tramite 404.html, finché un nuovo build non le include.
-const areas = { territorio: 'luoghi', marketplace: 'operatori', esperienze: 'proposte', lavoro: 'opportunita', eventi: 'eventi', news: 'news' };
-const live = ['opportunita', 'eventi', 'operatori', 'news', 'proposte'];
+const areas = { itinerari: 'itinerari', marketplace: 'operatori', esperienze: 'proposte', lavoro: 'opportunita', eventi: 'eventi', news: 'news' };
+const live = ['opportunita', 'eventi', 'operatori', 'news', 'proposte', 'itinerari'];
 const client = 'build/client';
 
 const env = () => loadEnv('production', process.cwd(), 'VITE_');
@@ -23,7 +23,7 @@ const schede = async () => (await Promise.all(Object.entries(areas).map(async ([
 async function writeSitemap(site) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
   const pagine = (await schede()).filter(({ item }) => !item.esempio && !(item.scadenza && item.scadenza < today)).map((s) => s.path);
-  const urls = ['/', '/progetto', '/hackathon', ...Object.keys(areas).map((a) => `/${a}`), ...pagine];
+  const urls = ['/', '/progetto', '/community', '/hackathon', ...Object.keys(areas).map((a) => `/${a}`), ...pagine];
   const body = urls.map((u) => `  <url><loc>${site}${encodeURI(u === '/' ? '/' : u)}</loc></url>`).join('\n');
   writeFileSync(`${client}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`);
 }
@@ -31,7 +31,12 @@ async function writeSitemap(site) {
 export default {
   ssr: false,
   async prerender({ getStaticPaths }) {
-    return [...getStaticPaths(), ...(await schede()).map((s) => s.path)];
+    const paths = (await schede()).map((s) => s.path);
+    // Con ssr:false ogni rotta con loader deve avere almeno una pagina pre-renderizzata, altrimenti il build si ferma.
+    // Una sezione ancora senza schede (es. itinerari appena creati) prende una pagina segnaposto: “Scheda non trovata”,
+    // noindex e fuori dalla sitemap. Le schede vere arrivano col build successivo.
+    const vuote = Object.keys(areas).filter((a) => !paths.some((p) => p.startsWith(`/${a}/`))).map((a) => `/${a}/vuoto`); // non “_”: _.data è il nome dei dati della pagina indice
+    return [...getStaticPaths(), ...paths, ...vuote];
   },
   async buildEnd() {
     const site = (env().VITE_SITE_URL || '').replace(/\/+$/, '');

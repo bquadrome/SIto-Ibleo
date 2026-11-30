@@ -86,6 +86,27 @@ const TABS = [
     ],
   },
   {
+    key: 'itinerari', area: 'itinerari', label: 'Itinerari', singular: 'itinerario', titleField: 'titolo',
+    rule: 'Nella pagina Esperienze vanno i 4 itinerari più recenti. In Itinerari ci sono tutti.',
+    inHome: () => [],
+    fields: [
+      { name: 'titolo', label: 'Titolo', required: true },
+      { name: 'durata', label: 'Durata', hint: 'Es. 3 ore, mezza giornata, 2 giorni. Compare in alto nella card.' },
+      { name: 'comune', label: 'Partenza', suggestions: COMUNI, hint: 'Il comune o il luogo da cui parte il percorso.' },
+      { name: 'descrizione', label: 'Descrizione breve', type: 'textarea', rows: 3, hint: 'Una o due frasi: compare nella card.' },
+      { name: 'testo', label: 'Testo completo', type: 'textarea', rows: 8, hint: 'Compare nella pagina dedicata. Separa i paragrafi con una riga vuota.' },
+      { name: 'mezzo', label: 'Come si fa', type: 'select', options: ['A piedi', 'In bici', 'In auto'], hint: 'Decide anche il tipo di percorso su Google Maps.' },
+      { name: 'distanza', label: 'Distanza', hint: 'Es. circa 2 km, circa 30 km in tutto.' },
+      { name: 'periodo', label: 'Periodo consigliato', hint: 'Es. tutto l’anno, da aprile a ottobre.' },
+      { section: 'Il percorso' },
+      { name: 'percorso', label: 'Tappe', type: 'stops' },
+      { section: 'Foto' },
+      { name: 'immagini', label: 'Immagini', type: 'images' },
+      { name: 'crediti', label: 'Crediti delle foto', type: 'textarea', rows: 3, hint: 'Obbligatori per le foto prese da altri (es. Wikimedia Commons): autore e licenza. Compaiono sotto le foto nella pagina dedicata.' },
+      { name: 'link', label: 'Link al percorso', type: 'url', hint: 'Mappa, traccia GPS o pagina esterna: mostra il pulsante Apri il percorso.' },
+    ],
+  },
+  {
     key: 'proposte', area: 'esperienze', label: 'Esperienze e pacchetti', singular: 'proposta', titleField: 'titolo',
     rule: `Le promosse (massimo ${MAX_PROMOSSE}) vanno in evidenza in cima al Marketplace e per prime nell’elenco. Ogni proposta compare anche nella pagina del suo operatore.`,
     inHome: () => [],
@@ -95,7 +116,7 @@ const TABS = [
       { name: 'titolo', label: 'Titolo', required: true },
       { name: 'tipo', label: 'Tipo', type: 'select', options: TIPI, required: true, hint: 'Esperienza: un’attività singola (visita, degustazione, laboratorio). Pacchetto: più servizi insieme o più giorni.' },
       { name: 'operatore', label: 'Operatore che la propone', type: 'select', options: (data) => (data.operatori || []).map((o) => ({ value: o.id, label: o.nome })).sort((a, b) => a.label.localeCompare(b.label, 'it')), hint: 'Se l’operatore non c’è ancora, crealo prima nella sezione Operatori.' },
-      { name: 'tema', label: 'Tema', type: 'select', options: TEMI, hint: 'È un filtro della pagina Esperienze e pacchetti.' },
+      { name: 'tema', label: 'Tema', type: 'select', options: TEMI, hint: 'È un filtro della sezione Esperienze e pacchetti, nella pagina Esperienze.' },
       { name: 'descrizione', label: 'Descrizione breve', type: 'textarea', rows: 3, hint: 'Una o due frasi: compare nella card.' },
       { name: 'testo', label: 'Testo completo', type: 'textarea', rows: 8, hint: 'Compare nella pagina dedicata. Separa i paragrafi con una riga vuota.' },
       { name: 'include', label: 'Cosa include', type: 'list' },
@@ -146,6 +167,7 @@ function toForm(tab, item = {}) {
     const v = base[f.name];
     if (f.type === 'images') return [f.name, v || []];
     if (f.type === 'list') return [f.name, (v || []).join('\n')];
+    if (f.type === 'stops') return [f.name, (v || []).map((s) => ({ ...EMPTY_STOP, ...s }))];
     return [f.name, v ?? ''];
   }));
   return imagesField(tab) ? { ...form, alt: base.alt || {} } : form;
@@ -157,6 +179,8 @@ function toRow(tab, form) {
     const v = form[f.name];
     if (f.type === 'images') return [f.name, v];
     if (f.type === 'list') return [f.name, v.split('\n').map((s) => s.trim()).filter(Boolean)];
+    // Tappe: senza nome non si salvano; i campi vuoti restano fuori dall'oggetto.
+    if (f.type === 'stops') return [f.name, v.map((s) => Object.fromEntries(Object.keys(EMPTY_STOP).map((k) => [k, String(s[k] || '').trim()]).filter(([, x]) => x))).filter((s) => s.nome)];
     if (f.type === 'number') return [f.name, v === '' ? null : Number(v)];
     const s = String(v).trim();
     return [f.name, s === '' ? null : s];
@@ -582,6 +606,7 @@ function Field({ supabase, tab, field, data, value: v, onChange, alt, onAlt, onU
   const hint = field.hint ? <p className="admin-hint" id={hintId}>{field.hint}</p> : null;
 
   if (field.type === 'images') return <Images supabase={supabase} tab={tab} field={field} id={id} value={v} onChange={onChange} alt={alt} onAlt={onAlt} onUploaded={onUploaded} setError={setError} />;
+  if (field.type === 'stops') return <Stops value={v} onChange={onChange} />;
 
   let control;
   if (field.type === 'textarea') {
@@ -613,6 +638,41 @@ function Field({ supabase, tab, field, data, value: v, onChange, alt, onAlt, onU
     );
   }
   return <div className="field">{label}{control}{hint}</div>;
+}
+
+// Tappe di un itinerario, in ordine: nome, luogo per la mappa, sosta e descrizione. Si aggiungono, spostano e tolgono.
+const EMPTY_STOP = { nome: '', luogo: '', sosta: '', testo: '' };
+
+function Stops({ value: stops, onChange }) {
+  const id = useId();
+  const set = (n, key, x) => onChange(stops.map((s, i) => (i === n ? { ...s, [key]: x } : s)));
+  const move = (n, d) => { const next = [...stops]; [next[n], next[n + d]] = [next[n + d], next[n]]; onChange(next); };
+  const remove = (n) => onChange(stops.filter((_, i) => i !== n));
+
+  return (
+    <div className="field admin-stops">
+      <p className="admin-hint">Le tappe in ordine di percorso. Il luogo serve alla mappa: scrivilo come lo cercheresti su Google Maps, con il comune (es. Duomo di San Giorgio, Modica). Senza nome una tappa non si salva.</p>
+      {stops.length ? (
+        <ol className="admin-stops__list">
+          {stops.map((s, n) => (
+            <li key={n} className="admin-stop">
+              <p className="admin-stop__head">Tappa {n + 1}</p>
+              <div className="field"><label htmlFor={`${id}-${n}-nome`}>Nome *</label><input id={`${id}-${n}-nome`} value={s.nome} onChange={(e) => set(n, 'nome', e.target.value)} /></div>
+              <div className="field"><label htmlFor={`${id}-${n}-luogo`}>Luogo per la mappa</label><input id={`${id}-${n}-luogo`} value={s.luogo} onChange={(e) => set(n, 'luogo', e.target.value)} placeholder="Es. Castello dei Principi di Biscari, Acate" /></div>
+              <div className="field"><label htmlFor={`${id}-${n}-sosta`}>Sosta</label><input id={`${id}-${n}-sosta`} value={s.sosta} onChange={(e) => set(n, 'sosta', e.target.value)} placeholder="Es. 30 minuti" /></div>
+              <div className="field"><label htmlFor={`${id}-${n}-testo`}>Cosa vedere e fare</label><textarea id={`${id}-${n}-testo`} rows={3} value={s.testo} onChange={(e) => set(n, 'testo', e.target.value)} /></div>
+              <div className="admin-stop__actions">
+                <button type="button" className="btn" onClick={() => move(n, -1)} disabled={n === 0}>Su</button>
+                <button type="button" className="btn" onClick={() => move(n, 1)} disabled={n === stops.length - 1}>Giù</button>
+                <button type="button" className="btn" onClick={() => remove(n)}>Togli la tappa</button>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      <button type="button" className="btn" onClick={() => onChange([...stops, { ...EMPTY_STOP }])}>Aggiungi una tappa</button>
+    </div>
+  );
 }
 
 function Images({ supabase, tab, field, id, value: urls, onChange, alt, onAlt, onUploaded, setError }) {

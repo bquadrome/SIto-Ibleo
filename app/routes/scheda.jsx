@@ -76,6 +76,7 @@ export default function Scheda({ loaderData }) {
               {paragraphs.map((p, n) => <p key={n}>{p}</p>)}
             </div>
             <Gallery item={item} photos={photos} />
+            {item.crediti ? <p className="detail__credits">{item.crediti}</p> : null}
           </div>
           {rows.length || hasCta || map ? (
             <aside className="detail__aside" aria-label="Informazioni">

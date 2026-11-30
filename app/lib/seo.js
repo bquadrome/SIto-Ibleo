@@ -78,6 +78,24 @@ export function schedaLd(area, item, path, today) {
       mainEntityOfPage: url,
     };
   }
+  if (area === 'itinerari') {
+    if (!item.percorso?.length) return null;
+    return {
+      '@type': 'TouristTrip',
+      name: item.titolo,
+      description: item.descrizione,
+      image,
+      url,
+      itinerary: {
+        '@type': 'ItemList',
+        itemListElement: item.percorso.map((s, n) => ({
+          '@type': 'ListItem',
+          position: n + 1,
+          item: { '@type': 'Place', name: s.nome, address: s.luogo || undefined, description: s.testo || undefined },
+        })),
+      },
+    };
+  }
   if (area === 'marketplace') {
     if (!item.indirizzo) return null;
     const hasGeo = Number.isFinite(item.lat) && Number.isFinite(item.lon);

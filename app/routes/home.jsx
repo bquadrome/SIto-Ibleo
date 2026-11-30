@@ -43,8 +43,8 @@ export const meta = ({ location }) => seoMeta({
 
 // Le principali aree, nell'ordine del documento: solo descrizione, non sono link.
 const areas = [
-  ['Il progetto', 'Obiettivi, partner e territorio.', 'target'],
-  ['Territorio', 'Luoghi, attrattori, itinerari, eventi e contenuti utili.', 'map-pin'],
+  ['Il progetto', 'Gli obiettivi dell’HUB.', 'target'],
+  ['Esperienze', 'Itinerari, esperienze e pacchetti nel territorio ibleo.', 'map-pin'],
   ['Lavoro & Competenze', 'Opportunità formative e lavorative, Job Board.', 'briefcase'],
   ['Marketplace', 'Operatori, attività, esperienze e pacchetti territoriali.', 'store'],
   ['Hackathon', 'Date, luoghi e iscrizioni.', 'calendar'],
@@ -60,6 +60,7 @@ const INTRO = 'Turismo, cultura e innovazione digitale si incontrano per creare 
 const MOSTRA = {
   scadenze: false, // Opportunità in scadenza
   eventi: false, // Prossimi eventi
+  lavoro: true, // Lavoro e Competenze, con il link al Portale dei Giovani
   vetrina: true, // Operatori in vetrina
   news: false, // News
 };
@@ -82,9 +83,9 @@ const audiences = [
 
 // Le aree nell'apertura: card ad arco con foto, come nel riferimento; Lavoro & Competenze evidenziata.
 const arches = [
-  ['/progetto', '/img/aree/16769.webp', 'Il progetto', 'Obiettivi e partner'],
-  ['/territorio', '/img/aree/86.webp', 'Territorio', 'Luoghi e itinerari'],
-  ['/territorio', '/img/aree/2149413156.webp', 'Patrimonio', 'Cultura e arte iblea'],
+  ['/progetto', '/img/aree/16769.webp', 'Il progetto', 'Gli obiettivi'],
+  ['/esperienze', '/img/aree/86.webp', 'Esperienze', 'Itinerari e pacchetti'],
+  ['/esperienze#territorio', '/img/aree/2149413156.webp', 'Patrimonio', 'Cultura e arte iblea'],
   ['/marketplace', '/img/aree/2148986297.webp', 'Marketplace', 'Operatori ed esperienze'],
   ['/lavoro', '/img/aree/7591.webp', 'Lavoro & Competenze', 'Formazione e Job Board', true],
   ['/hackathon', '/img/aree/20834.webp', 'Hackathon', 'Idee e start-up'],
@@ -135,6 +136,7 @@ export default function Home({ loaderData }) {
 
       {MOSTRA.scadenze ? <Scadenze items={loaderData.opportunita} oggiBuild={loaderData.oggi} /> : null}
       {MOSTRA.eventi ? <Eventi items={loaderData.eventi} oggiBuild={loaderData.oggi} /> : null}
+      {MOSTRA.lavoro ? <Lavoro /> : null}
       {MOSTRA.vetrina ? <Vetrina items={loaderData.operatori} /> : null}
       {MOSTRA.news ? <News items={loaderData.news} /> : null}
 
@@ -276,6 +278,23 @@ function Eventi({ items, oggiBuild }) {
           <Reveal as="p" className="section-empty">Il calendario è in preparazione: i prossimi eventi arriveranno presto.</Reveal>
         )}
         <Reveal as="p" className="section-more"><Link className="pill-link" to="/eventi">Tutti gli eventi</Link></Reveal>
+      </div>
+    </section>
+  );
+}
+
+// Lavoro e Competenze: per ora rimanda al Portale dei Giovani, in una nuova scheda.
+const PORTALE_GIOVANI = 'https://www.portaledeigiovani.it/';
+
+function Lavoro() {
+  return (
+    <section className="skills" aria-labelledby="skills-title">
+      <div className="container">
+        <SectionHead id="skills-title" title="Lavoro e Competenze"
+          lead="Vuoi trovare lavoro, fare un corso o vivere un’esperienza all’estero? Sul Portale dei Giovani trovi tirocini, scambi, volontariato e opportunità per studiare e lavorare, in Italia e in Europa." />
+        <Reveal as="p" className="section-more">
+          <a className="pill-link" href={PORTALE_GIOVANI} target="_blank" rel="noopener noreferrer" aria-label="Scopri di più sul Portale dei Giovani (si apre in una nuova scheda)">Scopri di più</a>
+        </Reveal>
       </div>
     </section>
   );

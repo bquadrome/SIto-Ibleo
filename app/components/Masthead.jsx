@@ -7,7 +7,8 @@ import Icon from './Icon.jsx';
 // Le sezioni nell'ordine del documento di specifica.
 const allSections = [
   ['/progetto', 'Il progetto'],
-  ['/territorio', 'Territorio'],
+  ['/community', 'Community'],
+  ['/esperienze', 'Esperienze'],
   ['/lavoro', 'Lavoro & Competenze'],
   ['/marketplace', 'Marketplace'],
   ['/hackathon', 'Hackathon'],
@@ -21,8 +22,8 @@ const HIDDEN = ['/lavoro', '/news'];
 export const sections = allSections.filter(([to]) => !HIDDEN.includes(to));
 
 // L'Info Point è una sezione della home: nel footer c'è, nell'header no. La Home invece c'è solo nell'header.
-// Territorio per ora non compare nell'header (resta raggiungibile dalla home e dal footer).
-const HIDDEN_IN_HEADER = ['/territorio'];
+// Pagine che stanno nel footer ma non nell'header. Itinerari non è in nessuno dei due: ci si arriva da Esperienze.
+const HIDDEN_IN_HEADER = [];
 const headerSections = [
   ['/', 'Home'],
   ...sections.filter(([to]) => !to.includes('#') && !HIDDEN_IN_HEADER.includes(to)),
