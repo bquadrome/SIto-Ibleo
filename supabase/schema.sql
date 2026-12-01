@@ -51,6 +51,7 @@ create table public.eventi (
 create table public.operatori (
   id text primary key,
   esempio boolean not null default false,
+  attivo boolean not null default true, -- false: nascosto dal sito, riattivabile dal pannello (migrazione operatori_attivo)
   vetrina boolean not null default false,
   nome text not null,
   categoria text,

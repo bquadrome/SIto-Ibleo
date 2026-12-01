@@ -372,7 +372,7 @@ function List({ supabase, tab, items, data, onNew, onEdit, reload, setNotice }) 
     const sort = areas[tab.area].sort;
     const list = [...items].sort((a, b) => a[tab.titleField].localeCompare(b[tab.titleField], 'it'));
     if (sort) list.sort(sort);
-    return list.sort((a, b) => Number(a.esempio) - Number(b.esempio));
+    return list.sort((a, b) => Number(a.esempio) - Number(b.esempio) || Number(a.attivo === false) - Number(b.attivo === false));
   }, [items, tab]);
   const inHome = new Set(tab.inHome(items, today).map((i) => i.id));
   const vetrina = items.filter((o) => o.vetrina && !o.esempio).length;
@@ -386,6 +386,15 @@ function List({ supabase, tab, items, data, onNew, onEdit, reload, setNotice }) 
     const { error } = await supabase.from(tab.key).update(patch).eq('id', item.id);
     setNotice(error ? { error: true, text: error.message } : { text });
     await reload();
+  }
+
+  // Disattivare nasconde l'operatore dal sito senza cancellarlo; esce anche dalla vetrina.
+  function toggleAttivo(item) {
+    if (item.attivo === false) return update(item, { attivo: true }, 'Operatore riattivato: torna sul sito.');
+    const linked = proposteDi(item.id);
+    const extra = linked ? ` Le sue ${linked === 1 ? 'proposta resterà' : `${linked} proposte resteranno`} online senza operatore.` : '';
+    if (!window.confirm(`Disattivare “${item[tab.titleField]}”? Non comparirà più sul sito, ma resta qui e puoi riattivarlo quando vuoi.${extra}`)) return undefined;
+    return update(item, { attivo: false, vetrina: false }, 'Operatore disattivato: non compare più sul sito.');
   }
 
   async function remove(item) {
@@ -439,6 +448,7 @@ function List({ supabase, tab, items, data, onNew, onEdit, reload, setNotice }) 
                     {item.promossa ? <span className="admin-tag admin-tag--seal">In evidenza nel Marketplace</span> : null}
                     {past ? <span className="admin-tag">{tab.key === 'opportunita' ? 'Scaduta' : 'Passato'}</span> : null}
                     {item.esempio ? <span className="admin-tag">Esempio, visibile solo con ?anteprima</span> : null}
+                    {item.attivo === false ? <span className="admin-tag">Disattivato, non compare sul sito</span> : null}
                   </p>
                 </div>
                 <div className="admin-row__actions">
@@ -448,7 +458,7 @@ function List({ supabase, tab, items, data, onNew, onEdit, reload, setNotice }) 
                       {item.evidenza ? 'Togli evidenza' : 'Metti in evidenza'}
                     </button>
                   ) : null}
-                  {tab.key === 'operatori' && !item.esempio ? (
+                  {tab.key === 'operatori' && !item.esempio && item.attivo !== false ? (
                     <button type="button" className="btn" disabled={!item.vetrina && vetrina >= MAX_VETRINA}
                       title={!item.vetrina && vetrina >= MAX_VETRINA ? `Vetrina piena: togli prima un operatore (massimo ${MAX_VETRINA})` : undefined}
                       onClick={() => update(item, { vetrina: !item.vetrina }, item.vetrina ? 'Tolto dalla vetrina.' : 'Aggiunto alla vetrina.')}>
@@ -462,7 +472,12 @@ function List({ supabase, tab, items, data, onNew, onEdit, reload, setNotice }) 
                       {item.promossa ? 'Togli evidenza' : 'Metti in evidenza'}
                     </button>
                   ) : null}
-                  <a className="btn" href={`/${tab.area}/${item.id}${item.esempio ? '?anteprima' : ''}`} target="_blank" rel="noopener">Apri pagina</a>
+                  {tab.key === 'operatori' && !item.esempio ? (
+                    <button type="button" className="btn" onClick={() => toggleAttivo(item)}>{item.attivo === false ? 'Riattiva' : 'Disattiva'}</button>
+                  ) : null}
+                  {item.attivo === false ? null : (
+                    <a className="btn" href={`/${tab.area}/${item.id}${item.esempio ? '?anteprima' : ''}`} target="_blank" rel="noopener">Apri pagina</a>
+                  )}
                   <button type="button" className="btn" onClick={() => onEdit(item)}>Modifica</button>
                   <button type="button" className="btn admin-danger" onClick={() => remove(item)}>Elimina</button>
                 </div>

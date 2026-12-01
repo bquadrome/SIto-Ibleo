@@ -14,7 +14,7 @@ async function rows(name) {
   if (!url || !key || !live.includes(name)) return JSON.parse(readFileSync(`content/${name}.json`, 'utf8'));
   const res = await fetch(`${url}/rest/v1/${name}?select=*`, { headers: { apikey: key } });
   if (!res.ok) throw new Error(`Lettura di ${name} non riuscita (${res.status})`);
-  return res.json();
+  return (await res.json()).filter((row) => row.attivo !== false); // disattivate: niente pagina né sitemap
 }
 
 const schede = async () => (await Promise.all(Object.entries(areas).map(async ([path, name]) => (await rows(name)).map((item) => ({ path: `/${path}/${item.id}`, item }))))).flat();
