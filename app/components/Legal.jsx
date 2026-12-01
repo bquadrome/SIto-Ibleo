@@ -14,8 +14,9 @@ export function Titolare() {
   return (
     <p>
       {TITOLARE.nome}, capofila del progetto HUB 4.0 Ibleo (CUP G21C25000110003).<br />
-      Sede: <Dato v={TITOLARE.sede} /> · Codice fiscale: <Dato v={TITOLARE.codiceFiscale} /><br />
-      Email: <Email /> · PEC: <Dato v={TITOLARE.pec} />
+      {TITOLARE.sede && <>Sede: {TITOLARE.sede} · </>}Codice fiscale: <Dato v={TITOLARE.codiceFiscale} /><br />
+      Email: <Email /> · PEC:{' '}
+      {TITOLARE.pec ? <a className="link" href={`mailto:${TITOLARE.pec}`}>{TITOLARE.pec}</a> : <Dato />}
     </p>
   );
 }

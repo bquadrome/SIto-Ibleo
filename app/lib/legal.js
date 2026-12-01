@@ -2,10 +2,10 @@
 // “[da completare]” evidenziato: vanno riempiti prima della pubblicazione.
 export const TITOLARE = {
   nome: 'Associazione Giovanile NOEMA', // capofila del progetto: confermare che sia lei il titolare del sito
-  sede: null, // es. 'Via …, 98100 Messina (ME)'
-  codiceFiscale: null,
-  email: null, // indirizzo a cui scrivere per privacy e richieste degli operatori
-  pec: null,
+  sede: null, // per ora non va indicata: se null la riga non compare
+  codiceFiscale: '97069970834',
+  email: 'noema.associazione@gmail.com', // indirizzo a cui scrivere per privacy e richieste degli operatori
+  pec: 'ass.noema@pec.it',
 };
 
-export const AGGIORNATA = '27 novembre 2026';
+export const AGGIORNATA = '1 dicembre 2026';
