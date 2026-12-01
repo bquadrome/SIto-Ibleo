@@ -14,6 +14,7 @@ const allSections = [
   ['/hackathon', 'Hackathon'],
   ['/#faq', 'Info Point'],
   ['/news', 'News'],
+  ['/contatti', 'Contatti'],
 ];
 
 // Pagine nascoste per ora: fuori da header e footer. Esistono ancora e si aprono dal loro indirizzo.

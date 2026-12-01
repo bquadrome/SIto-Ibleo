@@ -15,6 +15,7 @@ export default [
   route('community', 'routes/community.jsx'),
   route('info-point', 'routes/info-point.jsx'),
   route('hackathon', 'routes/hackathon.jsx'),
+  route('contatti', 'routes/contatti.jsx'),
   route('privacy', 'routes/privacy.jsx'),
   route('cookie', 'routes/cookie.jsx'),
   route('admin', 'routes/admin.jsx'),

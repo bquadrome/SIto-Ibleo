@@ -288,6 +288,23 @@ h2 + .lead { margin-top: var(--space-md); }
 .field input:focus-visible, .field select:focus-visible { outline-color: var(--color-focus); }
 .field input:disabled, .field select:disabled { opacity: 0.55; cursor: not-allowed; }
 
+/* ---------- Contatti: modulo a una colonna, nome ed email affiancati ---------- */
+.contact-form { display: grid; gap: var(--space-lg); justify-items: stretch; }
+.contact-form > .btn { justify-self: start; }
+.contact-form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
+.contact-form .field input:not([type="checkbox"]) { width: 100%; min-width: 0; }
+.field textarea { width: 100%; min-height: 12rem; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-muted); border-radius: 2px; background: var(--color-paper-hi); color: var(--color-ink); line-height: 1.55; resize: vertical; outline: 2px solid transparent; outline-offset: -3px; }
+.field textarea:focus-visible { outline-color: var(--color-focus); }
+.field [aria-invalid="true"] { border-color: var(--color-error); }
+.field__error { font-size: var(--text-sm); font-weight: 500; color: var(--color-error); }
+.field .consent { display: flex; align-items: flex-start; gap: var(--space-sm); font-size: var(--text-sm); font-weight: 400; line-height: 1.5; color: var(--color-ink-2); cursor: pointer; }
+.field .consent input { flex: none; width: 20px; height: 20px; min-width: 0; min-height: 0; margin: 1px 0 0; padding: 0; accent-color: var(--color-ink); cursor: pointer; }
+.contact-form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.contact { max-width: 46rem; margin-inline: auto; }
+.contact-form .field { align-content: start; } /* nella riga nome/email l'errore di un campo non sposta l'altro */
+.contact .empty { margin-top: 0; }
+@media (max-width: 40rem) { .contact-form__row { grid-template-columns: minmax(0, 1fr); } }
+
 /* Menu a tendina dei filtri (components/Select.jsx): stesso campo degli input, elenco su carta con l'ombra dei fogli */
 .select { position: relative; min-width: 14rem; }
 .select__button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); width: 100%; min-height: 48px; padding: 0 var(--space-md) 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: 2px; background: var(--color-paper-hi); color: var(--color-ink); text-align: left; cursor: pointer; outline: 2px solid transparent; outline-offset: -3px; transition: border-color 300ms var(--ease-out); }

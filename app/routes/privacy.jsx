@@ -37,11 +37,15 @@ export default function Privacy() {
         bisogno di motivazioni.
       </p>
 
-      <h3>Contatti</h3>
+      <h3>Modulo di contatto ed email</h3>
       <p>
-        Il sito non ha moduli di contatto né prenotazioni online. Se scrivi o telefoni a un operatore usando i contatti delle schede, il
-        rapporto è direttamente tra te e l’operatore, che tratta i tuoi dati come titolare autonomo. Se scrivi a noi, usiamo i tuoi dati
-        solo per risponderti e li conserviamo per il tempo necessario a gestire la richiesta.
+        Se ci scrivi dalla pagina <Link className="link" to="/contatti">Contatti</Link> o per email, trattiamo il tuo nome, il tuo indirizzo
+        email e quello che scrivi nel messaggio. Li usiamo solo per risponderti, sulla base della tua richiesta (art. 6.1.b GDPR), e li
+        conserviamo per il tempo necessario a gestirla e comunque non oltre 24 mesi. Non li usiamo per newsletter né per altre comunicazioni.
+      </p>
+      <p>
+        Il sito non ha prenotazioni online. Se scrivi o telefoni a un operatore usando i contatti delle schede, il rapporto è direttamente
+        tra te e l’operatore, che tratta i tuoi dati come titolare autonomo.
       </p>
 
       <h3>Area riservata</h3>
@@ -64,6 +68,8 @@ export default function Privacy() {
           <tbody>
             <tr><th scope="row">Vercel Inc.</th><td>Pubblicazione del sito (hosting)</td><td>USA e rete globale; trasferimento basato sull’EU-U.S. Data Privacy Framework e sulle clausole contrattuali standard</td></tr>
             <tr><th scope="row">Supabase Inc.</th><td>Database dei contenuti, foto e accesso all’area riservata</td><td>Server nell’Unione europea (Francoforte)</td></tr>
+            {/* Regione: quella scelta aggiungendo il dominio su Resend. Se non è l'UE (Irlanda), correggere qui. */}
+            <tr><th scope="row">Resend</th><td>Invio delle email del modulo di contatto</td><td>Server nell’Unione europea (Irlanda); società con sede negli USA</td></tr>
             <tr><th scope="row">Google Ireland Ltd</th><td>Mappe di Google Maps, solo con il tuo consenso</td><td>UE, con possibili trasferimenti verso gli USA secondo le garanzie di Google</td></tr>
           </tbody>
         </table>
